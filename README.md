@@ -55,6 +55,8 @@ authenticated live-service access require network and provider configuration.
 
 ### Observed-data cloud deployment (Render)
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/sainithinburthi1-sketch/Rice-Yield-Prediction-Using-Machine-learning)
+
 Use the checked-in [Render blueprint](render.yaml) and [backend deployment guide](BACKEND_DEPLOYMENT.md). The service requires an approved Earth Engine project and private service account credentials in the hosting environment. SoilGrids uses the official Earth Engine assets first, with REST as a fallback. Public observed requests are limited per worker. The portal is still a synthetic-trained field-model prototype; real covariates do not validate field yield accuracy.
 
 ## Data modes
