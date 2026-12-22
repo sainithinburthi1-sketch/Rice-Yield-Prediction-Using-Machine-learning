@@ -10,7 +10,7 @@ evaluation does not establish the accuracy of individual-field estimates.
 
 ## RiceSense web portal
 
-**Live project website:** [RiceSense Yield Portal](https://sainithinburthi1-sketch.github.io/Rice-Yield-Prediction-Using-Machine-learning/) — publicly accessible demo portal. — publicly accessible demo portal.
+**Live project website:** [RiceSense Yield Portal](https://sainithinburthi1-sketch.github.io/Rice-Yield-Prediction-Using-Machine-learning/) — publicly accessible demo portal.
 
 The static portal is in `docs/` and is published using the dedicated GitHub Pages workflow in `.github/workflows/pages.yml`. It is deployed from `main`; use Settings → Pages → GitHub Actions as the source. The workflow tests browser inference before publishing.
 
