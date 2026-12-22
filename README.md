@@ -10,11 +10,11 @@ evaluation does not establish the accuracy of individual-field estimates.
 
 ## RiceSense web portal
 
-**Live project website:** [RiceSense Yield Portal](https://sainithinburthi1-sketch.github.io/Rice-Yield-Prediction-Using-Machine-learning/) — publicly accessible demo portal.
+**Live project website:** [RiceSense Yield Portal](https://sainithinburthi1-sketch.github.io/Rice-Yield-Prediction-Using-Machine-learning/) — publicly accessible demo and observed-data research portal.
 
 The static portal is in `docs/` and is published using the dedicated GitHub Pages workflow in `.github/workflows/pages.yml`. It is deployed from `main`; use Settings → Pages → GitHub Actions as the source. The workflow tests browser inference before publishing.
 
-Demo mode runs the exported StandardScaler and MLP model in the browser (18 editable simulated features). The public district research chart and CSV use reported harvest data; field estimates remain synthetic and unvalidated. Prediction history stays in your browser. Observed mode requires a separately deployed, configured HTTPS FastAPI backend; enter its URL in Backend settings. No simulated fallback is accepted as observed data.
+Demo mode runs the exported StandardScaler and MLP model in the browser (18 editable simulated features). The public district research chart and CSV use reported harvest data; the field model remains synthetic-trained and unvalidated. Prediction history stays in your browser. Observed mode uses the deployed HTTPS FastAPI backend by default; check its connection in Backend settings. No simulated fallback is accepted as observed data.
 
 Regenerate the demo model after training with `cd backend && python -m models.export_portal_model`. Test browser inference parity with `node --test portal_tests/test.mjs` from the repository root.
 
@@ -61,6 +61,20 @@ authenticated live-service access require network and provider configuration.
 
 Use the checked-in [Render blueprint](render.yaml) and [backend deployment guide](BACKEND_DEPLOYMENT.md). The service requires an approved Earth Engine project and private service account credentials in the hosting environment. SoilGrids uses the official Earth Engine assets first, with REST as a fallback. Public observed requests are limited per worker. The portal is still a synthetic-trained field-model prototype; real covariates do not validate field yield accuracy.
 
+#### Live observed-data smoke test (22 December 2026)
+
+The deployed backend release 2.0.1 (commit `4390287b733e`) reported successful Earth Engine authentication. A prediction was submitted through the public GitHub Pages portal for a historical sample around a GPS-located paddy site documented in the [APEDA 2023 basmati crop survey, page 30](https://apeda.gov.in/sites/default/files/product/Basmati_Crop_survey_Report_5_Season_2023.pdf#page=30).
+
+| Check | Verified result |
+|---|---|
+| Historical dates | 2023-07-01 to 2023-10-31 |
+| Data sources | Earth Engine Sentinel-2, Open-Meteo historical weather, SoilGrids |
+| Model estimate | 22.0 q/acre (5,436 kg/ha) |
+| Mean NDVI / seasonal rainfall / soil pH | 0.48 / 582 mm / 7.8 |
+| Prediction interval | Not available (no field-calibrated interval) |
+
+The sample center was latitude 28.360672, longitude 78.133324. The test used an approximate rectangular area around the documented GPS point (not a surveyed field boundary). This verifies successful retrieval of observed inputs and end-to-end inference, not the correctness of the estimated yield. The actual harvested yield was not available, and the deployed model remains trained on synthetic targets. Provider availability and data revisions can change future results.
+
 ## Data modes
 
 - **Demo:** simulations only; synthetic model evaluation is not field accuracy.
@@ -83,7 +97,8 @@ pip install -r requirements-gee.txt
 # ee.Initialize(project="YOUR_CLOUD_PROJECT")
 ```
 Set GEE_PROJECT in the backend environment; optional service account credentials can
-be referenced by GEE_SERVICE_ACCOUNT_EMAIL and GEE_SERVICE_ACCOUNT_KEY (local file path).
+be passed securely via GEE_SERVICE_ACCOUNT_KEY (local file path), GEE_SERVICE_ACCOUNT_JSON
+(secret environment variable), or the Render secret file service-account.json.
 Never commit credentials. For Docker set INSTALL_GEE=true before building and mount
 credentials securely into the backend container, with the path stored in
 GEE_SERVICE_ACCOUNT_KEY. A registered Earth Engine project and internet access are required.

@@ -51,3 +51,7 @@ Official role reference: https://developers.google.com/earth-engine/guides/acces
 ### After modifying IAM roles
 
 A running backend can have a stale failed authentication state. Version 2.0.1 retries failed Earth Engine initialization once per minute while the service is running. For changed environment variables or secret files, deploy the latest commit from the Render Dashboard so the service receives the new configuration. Inspect `/health`: it reports the release version, shortened Render commit SHA when available, credential source (file/environment/default), fixed authentication stage and sanitized error type. It never returns secrets or raw Google exception messages. If the public version remains older than 2.0.1, choose Manual Deploy → Deploy latest commit on the existing Render service.
+
+## Verified deployed smoke test
+
+On 22 December 2026 the live API version 2.0.1 authenticated successfully using the Render Secret File, and the public portal returned an observed-input prediction with all three required provider labels. See the [README live smoke test](README.md#live-observed-data-smoke-test-22-december-2026) for the historical dates, approximate sample geometry context, displayed estimates and limitations. This is an integration check, not an accuracy evaluation.
