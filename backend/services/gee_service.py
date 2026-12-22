@@ -24,20 +24,38 @@ except ImportError:
     logger.warning("earthengine-api not installed. Running in simulation mode.")
 
 
+GEE_AUTH_STATUS = "not_initialized"
+
+
+def _decode_service_account(raw, project):
+    """Validate the full key document; never echo its contents."""
+    info = json.loads(raw.strip())
+    if not isinstance(info, dict) or info.get("type") != "service_account" or not all(
+        isinstance(info.get(name), str) and info[name].strip()
+        for name in ("project_id", "client_email", "private_key", "token_uri")
+    ):
+        raise ValueError("Incomplete service account JSON")
+    # A user may accidentally supply their project number instead of project ID.
+    # When omitted or numeric, use the actual ID embedded in the dedicated key.
+    configured = (project or "").strip()
+    return info, info["project_id"] if not configured or configured.isdecimal() else configured
+
+
 def initialize_gee() -> bool:
     """Initialize using a server-side secret, a key file or managed default credentials."""
+    global GEE_AUTH_STATUS
     if not GEE_AVAILABLE:
+        GEE_AUTH_STATUS = "earth_engine_library_unavailable"
         return False
     project = os.getenv("GEE_PROJECT")
     key_json = os.getenv("GEE_SERVICE_ACCOUNT_JSON")
     key_path = os.getenv("GEE_SERVICE_ACCOUNT_KEY")
     try:
         if key_json:
-            if not project:
-                raise ValueError("GEE_PROJECT is required with service account credentials")
+            info, project = _decode_service_account(key_json, project)
             from google.oauth2 import service_account
             credentials = service_account.Credentials.from_service_account_info(
-                json.loads(key_json), scopes=["https://www.googleapis.com/auth/earthengine",
+                info, scopes=["https://www.googleapis.com/auth/earthengine",
                                               "https://www.googleapis.com/auth/cloud-platform"])
             ee.Initialize(credentials, project=project)
         elif key_path:
@@ -51,9 +69,12 @@ def initialize_gee() -> bool:
         else:
             ee.Initialize(project=project or None)
         ee.data.setDeadline(65000)
+        GEE_AUTH_STATUS = "authenticated"
         logger.info("Google Earth Engine initialized successfully.")
         return True
     except Exception as exc:
+        GEE_AUTH_STATUS = ("invalid_service_account_json" if isinstance(exc, json.JSONDecodeError) else
+                           "authentication_failed")
         # Avoid logging credential material or full upstream error messages.
         logger.warning("GEE initialization failed (%s). Observed mode unavailable.", type(exc).__name__)
         return False

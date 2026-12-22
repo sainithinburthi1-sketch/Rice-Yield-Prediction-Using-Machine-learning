@@ -31,6 +31,19 @@ class SoilGridsGEE(unittest.IsolatedAsyncioTestCase):
         with patch("services.gee_service.GEE_ACTIVE", True), patch("services.soil_service._fetch_soilgrids_gee", return_value=expected):
             self.assertEqual(await fetch_soil_data(17,80),expected)
 
+class CredentialParsing(unittest.TestCase):
+    def test_project_number_uses_json_project_id(self):
+        import json
+        from services.gee_service import _decode_service_account
+        sample = {"type": "service_account", "project_id": "test-project", "client_email": "example@example.invalid",
+                  "private_key": "fake-test-only", "token_uri": "https://oauth2.googleapis.com/token"}
+        _, project = _decode_service_account(json.dumps(sample), "123456789012")
+        self.assertEqual(project, "test-project")
+        with self.assertRaises(ValueError):
+            _decode_service_account("{}", "test-project")
+        with self.assertRaises(json.JSONDecodeError):
+            _decode_service_account("not JSON", "test-project")
+
 class PublicQuota(unittest.TestCase):
     def test_global_limit(self):
         _observed_calls.clear()

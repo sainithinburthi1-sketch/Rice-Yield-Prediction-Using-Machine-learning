@@ -122,17 +122,24 @@ def validate_dates(start, end, mode="observed"):
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
+@app.get("/", tags=["System"])
+async def api_index():
+    return {"service": "RiceSense Yield API", "health": "/health", "documentation": "/docs",
+            "portal": "https://sainithinburthi1-sketch.github.io/Rice-Yield-Prediction-Using-Machine-learning/"}
+
+
 @app.get("/health", tags=["System"])
 async def health_check():
     from services.prediction_service import model_status
     from fastapi.responses import JSONResponse
     metadata = model_status()
-    from services.gee_service import GEE_ACTIVE
+    from services.gee_service import GEE_ACTIVE, GEE_AUTH_STATUS
     return JSONResponse(status_code=200 if metadata else 503, content={
         "status": "ok" if metadata else "model_unavailable",
         "version": "2.0.0",
         "training_source": metadata["training_source"] if metadata else None,
         "earth_engine_authenticated": GEE_ACTIVE,
+        "earth_engine_status": GEE_AUTH_STATUS,
         "observed_provider_note": "Earth Engine authentication is not proof that every upstream data request will succeed.",
     })
 
