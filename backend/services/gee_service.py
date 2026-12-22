@@ -10,6 +10,7 @@ import math
 import random
 import logging
 import json
+import threading
 from datetime import datetime, timedelta
 from typing import Dict, List, Any, Optional, Tuple
 
@@ -25,6 +26,11 @@ except ImportError:
 
 
 GEE_AUTH_STATUS = "not_initialized"
+GEE_AUTH_STAGE = "not_initialized"
+GEE_CREDENTIAL_SOURCE = "unknown"
+GEE_AUTH_ERROR_TYPE = None
+_AUTH_LOCK = threading.Lock()
+
 
 
 def _decode_service_account(raw, project):
@@ -92,11 +98,15 @@ def _classify_auth_failure(exc, stage):
 
 def initialize_gee() -> bool:
     """Initialize using a server-side secret, a key file or managed default credentials."""
-    global GEE_AUTH_STATUS
+    global GEE_AUTH_STATUS, GEE_AUTH_STAGE, GEE_AUTH_ERROR_TYPE, GEE_CREDENTIAL_SOURCE
+    GEE_AUTH_STAGE = "library"
+    GEE_AUTH_ERROR_TYPE = None
     if not GEE_AVAILABLE:
         GEE_AUTH_STATUS = "earth_engine_library_unavailable"
         return False
     stage = "load"
+    GEE_CREDENTIAL_SOURCE = ("file" if os.getenv("GEE_SERVICE_ACCOUNT_KEY") or os.path.isfile(RENDER_SERVICE_ACCOUNT_FILE)
+                             else "environment" if os.getenv("GEE_SERVICE_ACCOUNT_JSON") else "default_credentials")
     try:
         info, project = _load_service_account_document()
         stage = "credential"
@@ -111,13 +121,24 @@ def initialize_gee() -> bool:
             stage = "initialize"
             ee.Initialize(project=project or None)
         # Deadline configuration is optional and should not misreport valid authentication.
-        if hasattr(ee.data, "setDeadline"):
-            ee.data.setDeadline(65000)
+        try:
+            if hasattr(ee.data, "setDeadline"):
+                ee.data.setDeadline(65000)
+        except Exception:
+            logger.warning("Earth Engine initialized, but optional deadline configuration failed.")
         GEE_AUTH_STATUS = "authenticated"
+        GEE_AUTH_STAGE = "complete"
         logger.info("Google Earth Engine initialized successfully.")
         return True
     except Exception as exc:
         GEE_AUTH_STATUS = _classify_auth_failure(exc, stage)
+        GEE_AUTH_STAGE = stage
+        # Fixed class names only: never publish exception messages or credential values.
+        known = {"EEException", "HttpError", "RefreshError", "DefaultCredentialsError",
+                 "TransportError", "ValueError", "TypeError", "AttributeError", "ImportError",
+                 "ModuleNotFoundError", "JSONDecodeError", "FileNotFoundError", "PermissionError",
+                 "TimeoutError", "ConnectionError", "RuntimeError", "UnicodeDecodeError"}
+        GEE_AUTH_ERROR_TYPE = type(exc).__name__ if type(exc).__name__ in known else "other"
         # Avoid logging credential material or full upstream error messages.
         logger.warning("GEE initialization failed (%s, %s). Observed mode unavailable.",
                        type(exc).__name__, GEE_AUTH_STATUS)
@@ -126,6 +147,21 @@ def initialize_gee() -> bool:
 
 # Try GEE initialization at module load
 GEE_ACTIVE = initialize_gee()
+
+
+def retry_gee_authentication() -> bool:
+    """Recover from startup/permission failures without restarting the server."""
+    global GEE_ACTIVE
+    if GEE_ACTIVE or not GEE_AVAILABLE:
+        return GEE_ACTIVE
+    if not _AUTH_LOCK.acquire(blocking=False):
+        return GEE_ACTIVE
+    try:
+        if not GEE_ACTIVE:
+            GEE_ACTIVE = initialize_gee()
+        return GEE_ACTIVE
+    finally:
+        _AUTH_LOCK.release()
 
 
 # ---------------------------------------------------------------------------

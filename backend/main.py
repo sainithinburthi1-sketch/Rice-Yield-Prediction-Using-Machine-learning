@@ -7,13 +7,14 @@ Run: uvicorn main:app --reload --host 0.0.0.0 --port 8000
 import os
 import sys
 import logging
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from datetime import datetime, date
 from typing import Literal
 import json
 from pathlib import Path
 import asyncio
 import time
+import re
 from collections import deque
 from threading import Lock
 
@@ -36,6 +37,14 @@ logger = logging.getLogger(__name__)
 # Lifespan: startup / shutdown
 # ---------------------------------------------------------------------------
 
+async def _retry_earth_engine():
+    """Retry startup authentication periodically; never block the health endpoint."""
+    from services import gee_service
+    while gee_service.GEE_AVAILABLE and not gee_service.GEE_ACTIVE:
+        await asyncio.sleep(60)
+        await asyncio.to_thread(gee_service.retry_gee_authentication)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Load or train the model when the server starts."""
@@ -45,14 +54,20 @@ async def lifespan(app: FastAPI):
         initialize_model()
     except Exception as e:
         logger.error(f"Model init failed at startup: {e}")
-    yield
-    logger.info("API shutting down.")
+    retry_task = asyncio.create_task(_retry_earth_engine())
+    try:
+        yield
+    finally:
+        retry_task.cancel()
+        with suppress(asyncio.CancelledError):
+            await retry_task
+        logger.info("API shutting down.")
 
 
 app = FastAPI(
     title="Rice Yield Forecasting API",
     description="Retrospective rice yield estimation prototype with explicit data provenance.",
-    version="2.0.0",
+    version="2.0.1",
     lifespan=lifespan,
 )
 
@@ -133,13 +148,19 @@ async def health_check():
     from services.prediction_service import model_status
     from fastapi.responses import JSONResponse
     metadata = model_status()
-    from services.gee_service import GEE_ACTIVE, GEE_AUTH_STATUS
+    from services import gee_service
+    commit = os.getenv("RENDER_GIT_COMMIT", "")
+    release = commit[:12] if re.fullmatch(r"[0-9a-fA-F]{40}", commit) else None
     return JSONResponse(status_code=200 if metadata else 503, content={
         "status": "ok" if metadata else "model_unavailable",
-        "version": "2.0.0",
+        "version": app.version,
+        "deployment_commit": release,
         "training_source": metadata["training_source"] if metadata else None,
-        "earth_engine_authenticated": GEE_ACTIVE,
-        "earth_engine_status": GEE_AUTH_STATUS,
+        "earth_engine_authenticated": gee_service.GEE_ACTIVE,
+        "earth_engine_status": gee_service.GEE_AUTH_STATUS,
+        "earth_engine_auth_stage": gee_service.GEE_AUTH_STAGE,
+        "earth_engine_credential_source": gee_service.GEE_CREDENTIAL_SOURCE,
+        "earth_engine_error_type": gee_service.GEE_AUTH_ERROR_TYPE,
         "observed_provider_note": "Earth Engine authentication is not proof that every upstream data request will succeed.",
     })
 

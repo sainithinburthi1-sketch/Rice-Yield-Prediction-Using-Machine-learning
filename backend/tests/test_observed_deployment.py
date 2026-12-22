@@ -82,6 +82,16 @@ class CredentialParsing(unittest.TestCase):
             with self.subTest(expected=expected):
                 self.assertEqual(_classify_auth_failure(RuntimeError(message), stage), expected)
 
+    def test_successful_retry_recovers_without_restart(self):
+        from services import gee_service
+        with patch.object(gee_service, "GEE_AVAILABLE", True), patch.object(gee_service, "GEE_ACTIVE", False), patch.object(
+            gee_service, "initialize_gee", side_effect=[False, True]
+        ) as init:
+            self.assertFalse(gee_service.retry_gee_authentication())
+            self.assertTrue(gee_service.retry_gee_authentication())
+            self.assertTrue(gee_service.retry_gee_authentication())
+            self.assertEqual(init.call_count, 2)
+
 class PublicQuota(unittest.TestCase):
     def test_global_limit(self):
         _observed_calls.clear()

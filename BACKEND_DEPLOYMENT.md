@@ -47,3 +47,7 @@ The public health check reports a fixed diagnostic code, not sensitive Google er
 | `authentication_failed` | Review the sanitized Render logs and verify project access. |
 
 Official role reference: https://developers.google.com/earth-engine/guides/access_control.
+
+### After modifying IAM roles
+
+A running backend can have a stale failed authentication state. Version 2.0.1 retries failed Earth Engine initialization once per minute while the service is running. For changed environment variables or secret files, deploy the latest commit from the Render Dashboard so the service receives the new configuration. Inspect `/health`: it reports the release version, shortened Render commit SHA when available, credential source (file/environment/default), fixed authentication stage and sanitized error type. It never returns secrets or raw Google exception messages. If the public version remains older than 2.0.1, choose Manual Deploy → Deploy latest commit on the existing Render service.
