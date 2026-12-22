@@ -65,6 +65,23 @@ class CredentialParsing(unittest.TestCase):
             with self.assertRaises(FileNotFoundError):
                 _load_service_account_document()
 
+    def test_safe_diagnostic_codes(self):
+        from services.gee_service import _classify_auth_failure
+        cases = [
+            ("User does not have serviceusage.services.use permission on project", "initialize", "service_usage_permission_missing"),
+            ("Project example is not registered to use Earth Engine", "initialize", "earth_engine_project_not_registered"),
+            ("Earth Engine API has not been used in project before or it is disabled", "initialize", "earth_engine_api_disabled"),
+            ("invalid_grant: Invalid JWT Signature", "initialize", "service_account_token_rejected"),
+            ("Project not found", "initialize", "cloud_project_invalid"),
+            ("403 permission denied", "initialize", "earth_engine_permission_denied"),
+            ("connection timed out", "initialize", "earth_engine_connection_failed"),
+            ("bad key secret never returned", "credential", "invalid_service_account_key"),
+            ("unclassified private response", "initialize", "authentication_failed"),
+        ]
+        for message, stage, expected in cases:
+            with self.subTest(expected=expected):
+                self.assertEqual(_classify_auth_failure(RuntimeError(message), stage), expected)
+
 class PublicQuota(unittest.TestCase):
     def test_global_limit(self):
         _observed_calls.clear()

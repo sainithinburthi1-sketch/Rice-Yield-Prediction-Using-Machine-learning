@@ -59,37 +59,68 @@ def _load_service_account_document():
     return _decode_service_account(key_json, project) if key_json else (None, project)
 
 
+def _classify_auth_failure(exc, stage):
+    """Expose only fixed diagnostic codes; never return Google error text or key data."""
+    # Google errors can carry identifiers or raw request context. Inspect them
+    # locally, then map recognizable conditions to non-sensitive fixed codes.
+    message = str(exc).lower()
+    kind = type(exc).__name__.lower()
+    if stage == "load":
+        if isinstance(exc, (json.JSONDecodeError, UnicodeError)):
+            return "invalid_service_account_json"
+        if isinstance(exc, OSError):
+            return "credential_file_unreadable"
+        if isinstance(exc, ValueError):
+            return "invalid_service_account_document"
+    if stage == "credential":
+        return "invalid_service_account_key"
+    if any(term in message for term in ("serviceusage.services.use", "service_usage_consumer", "user_project_denied", "service usage consumer")):
+        return "service_usage_permission_missing"
+    if any(term in message for term in ("not registered", "register your project", "not been registered", "registration required", "not enabled for earth engine")):
+        return "earth_engine_project_not_registered"
+    if any(term in message for term in ("service_disabled", "api has not been used", "api is disabled", "api has been disabled", "enable the earth engine api")):
+        return "earth_engine_api_disabled"
+    if any(term in message for term in ("invalid_grant", "invalid jwt", "invalid signature", "account not found", "account has been disabled", "invalid credentials")) or "refresherror" in kind:
+        return "service_account_token_rejected"
+    if any(term in message for term in ("project not found", "invalid project", "project does not exist", "unknown project", "invalid consumer")):
+        return "cloud_project_invalid"
+    if any(term in message for term in ("permission_denied", "permission denied", "does not have permission", "not authorized", "forbidden", "403")):
+        return "earth_engine_permission_denied"
+    if any(term in message for term in ("timed out", "timeout", "connection", "temporarily unavailable")) or "transporterror" in kind:
+        return "earth_engine_connection_failed"
+    return "authentication_failed"
+
 def initialize_gee() -> bool:
     """Initialize using a server-side secret, a key file or managed default credentials."""
     global GEE_AUTH_STATUS
     if not GEE_AVAILABLE:
         GEE_AUTH_STATUS = "earth_engine_library_unavailable"
         return False
+    stage = "load"
     try:
         info, project = _load_service_account_document()
+        stage = "credential"
         if info:
             from google.oauth2 import service_account
             credentials = service_account.Credentials.from_service_account_info(
                 info, scopes=["https://www.googleapis.com/auth/earthengine",
                               "https://www.googleapis.com/auth/cloud-platform"])
+            stage = "initialize"
             ee.Initialize(credentials, project=project)
         else:
+            stage = "initialize"
             ee.Initialize(project=project or None)
-        ee.data.setDeadline(65000)
+        # Deadline configuration is optional and should not misreport valid authentication.
+        if hasattr(ee.data, "setDeadline"):
+            ee.data.setDeadline(65000)
         GEE_AUTH_STATUS = "authenticated"
         logger.info("Google Earth Engine initialized successfully.")
         return True
     except Exception as exc:
-        if isinstance(exc, (json.JSONDecodeError, UnicodeError)):
-            GEE_AUTH_STATUS = "invalid_service_account_json"
-        elif isinstance(exc, OSError):
-            GEE_AUTH_STATUS = "credential_file_unreadable"
-        elif isinstance(exc, ValueError):
-            GEE_AUTH_STATUS = "invalid_service_account_document"
-        else:
-            GEE_AUTH_STATUS = "authentication_failed"
+        GEE_AUTH_STATUS = _classify_auth_failure(exc, stage)
         # Avoid logging credential material or full upstream error messages.
-        logger.warning("GEE initialization failed (%s). Observed mode unavailable.", type(exc).__name__)
+        logger.warning("GEE initialization failed (%s, %s). Observed mode unavailable.",
+                       type(exc).__name__, GEE_AUTH_STATUS)
         return False
 
 

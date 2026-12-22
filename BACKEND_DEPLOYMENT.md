@@ -30,3 +30,20 @@ Render guide: https://render.com/docs/deploy-fastapi
 Visit the backend's HTTPS `/health` endpoint. Require `status: ok` and `earth_engine_authenticated: true`. The public portal defaults to https://ricesense-api.onrender.com. Open Backend settings and test connection (or override the base URL for another deployment). If health reports `invalid_service_account_json` or `invalid_service_account_document`, use the Secret File approach above with the complete Google-generated JSON key, not its filename, a project number, service account email, or the private key string alone. If it reports `credential_file_unreadable`, check the filename and configured path. A numeric GEE_PROJECT is resolved using the actual project_id in the validated service-account document. Then submit a known rice field boundary and a completed historical season in Observed data mode. Verify that the result reports `vegetation: GEE`, `weather: open-meteo`, `soil: soilgrids`. Provider failures must return an error rather than masquerading as observations. Actual Earth Engine calls need authentication and cannot be verified by mock unit tests alone.
 
 SoilGrids250m v2.0 means are retrieved via the official Earth Engine assets, thickness-weighted over 0–30 cm, with the same unit conversion as REST. See https://docs.isric.org/globaldata/soilgrids/access_on_gee.html. REST remains a fallback when available, not a replacement with simulations.
+
+## Troubleshooting authentication
+
+The public health check reports a fixed diagnostic code, not sensitive Google error contents. If the key document is accepted but authentication fails, check the registered project, Earth Engine API, and permissions before generating another key:
+
+| Health status | Suggested action |
+|---|---|
+| `earth_engine_project_not_registered` | Complete the Earth Engine registration for the Cloud project and its appropriate usage category. |
+| `earth_engine_api_disabled` | Enable the Earth Engine API on the registered Cloud project. |
+| `service_usage_permission_missing` | Grant the dedicated service account Service Usage Consumer on that project. |
+| `earth_engine_permission_denied` | Check the service account's Earth Engine Resource Viewer and Service Usage Consumer roles. |
+| `cloud_project_invalid` | Set GEE_PROJECT to the exact project ID from the JSON or its project number. |
+| `invalid_service_account_key` / `service_account_token_rejected` | Verify the key is an intact, active Google-generated service account key. |
+| `earth_engine_connection_failed` | Check Render and Google service availability, then retry deployment. |
+| `authentication_failed` | Review the sanitized Render logs and verify project access. |
+
+Official role reference: https://developers.google.com/earth-engine/guides/access_control.
