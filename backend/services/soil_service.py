@@ -4,6 +4,7 @@ Fetches soil property data from the SoilGrids REST API (ISRIC World Soil Informa
 Returns clay, sand, silt, organic carbon, pH, and bulk density for a given location.
 """
 import logging
+import asyncio
 import math
 from typing import Dict, Any, Optional
 import httpx
@@ -18,6 +19,14 @@ async def fetch_soil_data(lat: float, lon: float) -> Dict[str, Any]:
     Fetch soil properties from SoilGrids API at 0–30 cm depth.
     Falls back to simulated values if API is unavailable.
     """
+    # ISRIC's REST API is currently paused; read its equivalent, official
+    # SoilGrids250m v2.0 assets through the authenticated Earth Engine client.
+    from services import gee_service
+    if gee_service.GEE_ACTIVE:
+        try:
+            return await asyncio.to_thread(_fetch_soilgrids_gee, lat, lon)
+        except Exception as exc:
+            logger.warning("SoilGrids Earth Engine fetch failed (%s). Trying REST.", type(exc).__name__)
     properties = ["clay", "sand", "silt", "soc", "phh2o", "bdod"]
     params = {
         "lon": lon,
@@ -36,6 +45,38 @@ async def fetch_soil_data(lat: float, lon: float) -> Dict[str, Any]:
     except Exception as e:
         logger.warning(f"SoilGrids API error: {e}. Using simulated soil data.")
         return _simulate_soil_data(lat, lon)
+
+
+# https://docs.isric.org/globaldata/soilgrids/access_on_gee.html
+_GEE_DEPTHS = ("0-5cm", "5-15cm", "15-30cm")
+_GEE_PROPERTIES = {"clay": 10, "sand": 10, "silt": 10,
+                   "soc": 10, "phh2o": 10, "bdod": 100}
+
+
+def _parse_soilgrids_gee_values(raw):
+    """Use the same validated unit and depth conversion as the REST response."""
+    layers = []
+    for prop, factor in _GEE_PROPERTIES.items():
+        layers.append({"name": prop, "unit_measure": {"d_factor": factor},
+                       "depths": [{"label": depth, "values": {"mean": raw.get(f"{prop}_{depth}")}}
+                                  for depth in _GEE_DEPTHS]})
+    return {**_parse_soilgrids_response({"properties": {"layers": layers}}),
+            "provider": "earth-engine-soilgrids250m-v2"}
+
+
+def _fetch_soilgrids_gee(lat, lon):
+    from services.gee_service import ee
+    stack = None
+    for prop in _GEE_PROPERTIES:
+        image = ee.Image(f"projects/soilgrids-isric/{prop}_mean")
+        # Select by documented depth rather than relying on band order.
+        image = image.select([f".*{depth}.*" for depth in _GEE_DEPTHS],
+                             [f"{prop}_{depth}" for depth in _GEE_DEPTHS])
+        stack = image if stack is None else stack.addBands(image)
+    values = stack.reduceRegion(reducer=ee.Reducer.first(),
+                                geometry=ee.Geometry.Point([lon, lat]),
+                                scale=250, maxPixels=1000).getInfo()
+    return _parse_soilgrids_gee_values(values)
 
 
 def _parse_soilgrids_response(data: Dict[str, Any]) -> Dict[str, Any]:

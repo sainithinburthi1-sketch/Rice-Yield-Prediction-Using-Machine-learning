@@ -13,6 +13,9 @@ from typing import Literal
 import json
 from pathlib import Path
 import asyncio
+import time
+from collections import deque
+from threading import Lock
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -63,6 +66,21 @@ app.add_middleware(
 )
 
 
+# Bound public observed-data traffic per worker to protect Earth Engine and provider quotas.
+_observed_calls = deque()
+_observed_lock = Lock()
+
+def allow_observed_request():
+    limit = max(1, int(os.getenv("OBSERVED_REQUESTS_PER_MINUTE", "4")))
+    now = time.monotonic()
+    with _observed_lock:
+        while _observed_calls and now - _observed_calls[0] >= 60:
+            _observed_calls.popleft()
+        if len(_observed_calls) >= limit:
+            return False
+        _observed_calls.append(now)
+        return True
+
 # ---------------------------------------------------------------------------
 # Request / Response Models
 # ---------------------------------------------------------------------------
@@ -109,10 +127,13 @@ async def health_check():
     from services.prediction_service import model_status
     from fastapi.responses import JSONResponse
     metadata = model_status()
+    from services.gee_service import GEE_ACTIVE
     return JSONResponse(status_code=200 if metadata else 503, content={
         "status": "ok" if metadata else "model_unavailable",
         "version": "2.0.0",
         "training_source": metadata["training_source"] if metadata else None,
+        "earth_engine_authenticated": GEE_ACTIVE,
+        "observed_provider_note": "Earth Engine authentication is not proof that every upstream data request will succeed.",
     })
 
 
@@ -137,6 +158,8 @@ async def predict_yield(request: PredictionRequest):
     if request.mode == "observed":
         if not field or not request.rice_confirmed:
             raise HTTPException(status_code=400, detail="Draw a field boundary and confirm it is a rice field.")
+        if not allow_observed_request():
+            raise HTTPException(status_code=429, detail="Observed-data request quota reached. Please try again in one minute.")
         try:
             vegetation, weather, soil = await asyncio.wait_for(asyncio.gather(
                 asyncio.to_thread(fetch_vegetation_indices, lat, lon, start, end, field),
@@ -145,7 +168,7 @@ async def predict_yield(request: PredictionRequest):
         except TimeoutError as exc:
             raise HTTPException(status_code=504, detail="Data providers timed out. Try again later.") from exc
         if vegetation.get("source") != "GEE" or weather.get("source") != "open-meteo" or soil.get("source") != "soilgrids":
-            raise HTTPException(status_code=503, detail="One or more observed data providers are unavailable. No simulated values were used.")
+            raise HTTPException(status_code=503, detail="One or more observed data providers are unavailable: " + ", ".join(key for key, actual, expected in (("satellite", vegetation.get("source"), "GEE"), ("weather", weather.get("source"), "open-meteo"), ("soil", soil.get("source"), "soilgrids")) if actual != expected) + ". No simulated values were used.")
         probability = vegetation.get("crop_probability")
         if probability is None or not 0 <= probability <= 1:
             raise HTTPException(status_code=422, detail="Insufficient satellite land-cover evidence to screen this field.")
@@ -167,7 +190,8 @@ async def predict_yield(request: PredictionRequest):
     result.update(ndvi_time_series=vegetation.get("time_series", []),
                   location={"latitude": lat, "longitude": lon},
                   season={"start": start, "end": end},
-                  field=field, cropland_probability=vegetation.get("crop_probability"))
+                  field=field, cropland_probability=vegetation.get("crop_probability"),
+                  soil_provider=soil.get("provider", soil.get("source")))
     return result
 
 

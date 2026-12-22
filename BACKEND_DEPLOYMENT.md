@@ -1,0 +1,32 @@
+# Deploy observed-data API
+
+The portal at https://sainithinburthi1-sketch.github.io/Rice-Yield-Prediction-Using-Machine-learning/ is already hosted. Render hosts the separate Python FastAPI backend. The free plan can sleep, and the first request may be slow. The field model is still trained on synthetic targets; observed satellite/weather/soil inputs are not proof of field-level yield accuracy.
+
+## 1. Earth Engine access
+
+Register a Google Cloud project for your actual use case (a noncommercial portfolio/research project if eligible), enable the Earth Engine API, and complete required verification. Official guide: https://developers.google.com/earth-engine/guides/access. Do not misrepresent commercial eligibility.
+
+Create a dedicated service account in that registered project. Grant the least-privilege Earth Engine Resource Viewer and, as required, Service Usage Consumer roles. Follow https://developers.google.com/earth-engine/guides/service_account. Where keyless workload identity is supported, prefer it. For this Render blueprint, the alternative is a dedicated service-account JSON key. Keep the key private; enter the JSON only in the Render secret environment variable, never GitHub, browser settings, or a chat.
+
+## 2. Render deployment
+
+Connect and choose the existing GitHub repository in Render. Create a Blueprint using root `render.yaml` or manually create a Python web service:
+
+| Setting | Value |
+|---|---|
+| Branch | main |
+| Root directory | backend |
+| Instance type | free (portfolio prototype) |
+| Build command | `pip install -r requirements-gee.txt && python -m models.train_model` |
+| Start command | `uvicorn main:app --host 0.0.0.0 --port $PORT` |
+| Health check | `/health` |
+
+Set `GEE_PROJECT` to your registered Cloud project ID and `GEE_SERVICE_ACCOUNT_JSON` to the service account secret. `CORS_ORIGINS=https://sainithinburthi1-sketch.github.io` restricts browser cross-origin requests to the portal. Do not confuse CORS with authentication. The public observed endpoint is globally limited to four requests per minute per worker by default; keep Earth Engine quota and billing limits appropriate for your project.
+
+Render guide: https://render.com/docs/deploy-fastapi
+
+## 3. Verify and connect
+
+Visit the backend's HTTPS `/health` endpoint. Require `status: ok` and `earth_engine_authenticated: true`. Open the portal, choose Backend settings, paste its HTTPS base URL, save and test connection. Then submit a known rice field boundary and a completed historical season in Observed data mode. Verify that the result reports `vegetation: GEE`, `weather: open-meteo`, `soil: soilgrids`. Provider failures must return an error rather than masquerading as observations. Actual Earth Engine calls need authentication and cannot be verified by mock unit tests alone.
+
+SoilGrids250m v2.0 means are retrieved via the official Earth Engine assets, thickness-weighted over 0–30 cm, with the same unit conversion as REST. See https://docs.isric.org/globaldata/soilgrids/access_on_gee.html. REST remains a fallback when available, not a replacement with simulations.

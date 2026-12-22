@@ -9,6 +9,7 @@ import os
 import math
 import random
 import logging
+import json
 from datetime import datetime, timedelta
 from typing import Dict, List, Any, Optional, Tuple
 
@@ -24,27 +25,37 @@ except ImportError:
 
 
 def initialize_gee() -> bool:
-    """
-    Attempt to initialize Google Earth Engine.
-    Supports service account key via GEE_SERVICE_ACCOUNT_KEY env var,
-    or falls back to ee.Initialize(project=os.getenv("GEE_PROJECT") or None) with default credentials.
-    """
+    """Initialize using a server-side secret, a key file or managed default credentials."""
     if not GEE_AVAILABLE:
         return False
+    project = os.getenv("GEE_PROJECT")
+    key_json = os.getenv("GEE_SERVICE_ACCOUNT_JSON")
+    key_path = os.getenv("GEE_SERVICE_ACCOUNT_KEY")
     try:
-        key_path = os.getenv("GEE_SERVICE_ACCOUNT_KEY")
-        if key_path and os.path.exists(key_path):
-            credentials = ee.ServiceAccountCredentials(
-                email=os.getenv("GEE_SERVICE_ACCOUNT_EMAIL", ""),
-                key_file=key_path,
-            )
-            ee.Initialize(credentials, project=os.getenv("GEE_PROJECT") or None)
+        if key_json:
+            if not project:
+                raise ValueError("GEE_PROJECT is required with service account credentials")
+            from google.oauth2 import service_account
+            credentials = service_account.Credentials.from_service_account_info(
+                json.loads(key_json), scopes=["https://www.googleapis.com/auth/earthengine",
+                                              "https://www.googleapis.com/auth/cloud-platform"])
+            ee.Initialize(credentials, project=project)
+        elif key_path:
+            if not os.path.isfile(key_path):
+                raise ValueError("Configured Earth Engine credential file not found")
+            from google.oauth2 import service_account
+            credentials = service_account.Credentials.from_service_account_file(
+                key_path, scopes=["https://www.googleapis.com/auth/earthengine",
+                                  "https://www.googleapis.com/auth/cloud-platform"])
+            ee.Initialize(credentials, project=project)
         else:
-            ee.Initialize(project=os.getenv("GEE_PROJECT") or None)
+            ee.Initialize(project=project or None)
+        ee.data.setDeadline(65000)
         logger.info("Google Earth Engine initialized successfully.")
         return True
-    except Exception as e:
-        logger.warning(f"GEE initialization failed: {e}. Using simulation mode.")
+    except Exception as exc:
+        # Avoid logging credential material or full upstream error messages.
+        logger.warning("GEE initialization failed (%s). Observed mode unavailable.", type(exc).__name__)
         return False
 
 
