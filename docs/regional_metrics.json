@@ -1,0 +1,63 @@
+{
+  "scope": "Punjab district-year retrospective research benchmark; never used by field API",
+  "source": "Reported APY harvest yield joined to publicly published MERRA-2 weather and MODIS vegetation features",
+  "records": 426,
+  "districts": 19,
+  "partitions": {
+    "fit_2000_2015": 264,
+    "selection_2016_2017": 36,
+    "calibration_2018_2020": 54,
+    "test_2021_2024": 72
+  },
+  "selection_metrics": {
+    "Ridge": {
+      "mae_kg_ha": 367.41,
+      "rmse_kg_ha": 435.99,
+      "r2": 0.4601
+    },
+    "RandomForest": {
+      "mae_kg_ha": 404.53,
+      "rmse_kg_ha": 471.92,
+      "r2": 0.3674
+    },
+    "MLPRegressor": {
+      "mae_kg_ha": 459.64,
+      "rmse_kg_ha": 545.4,
+      "r2": 0.1551
+    }
+  },
+  "selected_model": "Ridge",
+  "test_metrics": {
+    "mae_kg_ha": 305.33,
+    "rmse_kg_ha": 374.73,
+    "r2": 0.5752
+  },
+  "mean_baseline_test_metrics": {
+    "mae_kg_ha": 642.21,
+    "rmse_kg_ha": 738.16,
+    "r2": -0.6482
+  },
+  "interval_90_nominal": {
+    "radius_kg_ha": 600.97,
+    "test_coverage": 0.875
+  },
+  "features": [
+    "district",
+    "harvest_year",
+    "kharif_total_rain",
+    "kharif_mean_temp",
+    "kharif_mean_humidity",
+    "kharif_rain_days",
+    "kharif_total_heat_days",
+    "modis_ndvi_mean",
+    "modis_ndvi_max",
+    "modis_ndvi_std",
+    "modis_evi_mean"
+  ],
+  "limitations": [
+    "District averages, not field measurements",
+    "Only Punjab; no geographic holdout",
+    "Full-season observed covariates; not an advance forecast",
+    "Source extraction and district naming follow third-party data; independently verify for operational use"
+  ]
+}
