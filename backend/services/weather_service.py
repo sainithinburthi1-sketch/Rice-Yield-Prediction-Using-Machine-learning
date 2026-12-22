@@ -50,7 +50,7 @@ def _simulate_weather(lat: float, lon: float, start_date: str, end_date: str) ->
     import math
     from datetime import timedelta
 
-    random.seed(int(abs(lat * 50) + abs(lon * 50)))
+    rng = random.Random(int(abs(lat * 50) + abs(lon * 50)))
 
     start = datetime.strptime(start_date, "%Y-%m-%d")
     end = datetime.strptime(end_date, "%Y-%m-%d")
@@ -67,9 +67,9 @@ def _simulate_weather(lat: float, lon: float, start_date: str, end_date: str) ->
     for d in range(total_days):
         t = d / max(total_days, 1)
         # Monsoon pattern: peak precipitation mid-season
-        precip = max(0, random.gauss(12 * math.sin(math.pi * t) + 2, 6))
-        tmax = random.gauss(34 - 4 * math.sin(math.pi * t), 2)
-        tmin = random.gauss(24 - 3 * math.sin(math.pi * t), 1.5)
+        precip = max(0, rng.gauss(12 * math.sin(math.pi * t) + 2, 6))
+        tmax = rng.gauss(34 - 4 * math.sin(math.pi * t), 2)
+        tmin = rng.gauss(24 - 3 * math.sin(math.pi * t), 1.5)
         daily_precip.append(round(precip, 1))
         daily_temp_max.append(round(tmax, 1))
         daily_temp_min.append(round(tmin, 1))
@@ -78,8 +78,8 @@ def _simulate_weather(lat: float, lon: float, start_date: str, end_date: str) ->
         for h in range(24):
             temp = tmin + (tmax - tmin) * math.sin(math.pi * (h - 6) / 12) if 6 <= h <= 18 else tmin
             hourly_temp.append(round(temp, 1))
-            hourly_humidity.append(round(random.gauss(72, 10), 1))
-            solar = max(0, random.gauss(20, 5)) if 6 <= h <= 18 else 0.0
+            hourly_humidity.append(round(min(100, max(0, rng.gauss(72, 10))), 1))
+            solar = max(0, rng.gauss(720 * math.sin(math.pi * (h - 6) / 12), 35)) if 6 <= h <= 18 else 0.0
             hourly_solar.append(round(solar, 1))
 
     return {
@@ -101,35 +101,15 @@ def _simulate_weather(lat: float, lon: float, start_date: str, end_date: str) ->
 
 def get_weather_summary(weather_data: Dict[str, Any]) -> Dict[str, Any]:
     """Return a clean summary dict for the frontend to display."""
-    import numpy as np
-
-    try:
-        daily = weather_data.get("daily", {})
-        hourly = weather_data.get("hourly", {})
-
-        precip = daily.get("precipitation_sum", [])
-        tmax = daily.get("temperature_2m_max", [])
-        tmin = daily.get("temperature_2m_min", [])
-        humidity = hourly.get("relative_humidity_2m", [])
-        solar = hourly.get("shortwave_radiation", [])
-
-        return {
-            "total_rainfall_mm": round(float(sum(p for p in precip if p)), 1),
-            "avg_temp_max_c": round(float(np.mean(tmax)) if tmax else 34.0, 1),
-            "avg_temp_min_c": round(float(np.mean(tmin)) if tmin else 24.0, 1),
-            "avg_humidity_pct": round(float(np.mean(humidity)) if humidity else 70.0, 1),
-            "avg_solar_radiation": round(float(np.mean([s for s in solar if s > 0])) if solar else 18.5, 1),
-            "rainy_days": int(sum(1 for p in precip if p and p > 1.0)),
-            "source": weather_data.get("source", "unknown"),
-        }
-    except Exception as e:
-        logger.error(f"Weather summary error: {e}")
-        return {
-            "total_rainfall_mm": 850.0,
-            "avg_temp_max_c": 34.0,
-            "avg_temp_min_c": 24.0,
-            "avg_humidity_pct": 72.0,
-            "avg_solar_radiation": 18.5,
-            "rainy_days": 65,
-            "source": "fallback",
-        }
+    from utils.feature_engineering import aggregate_weather
+    stats = aggregate_weather(weather_data)
+    return {
+        "total_rainfall_mm": round(stats["precip_total"], 1),
+        "avg_temperature_c": round(stats["temp_mean"], 1),
+        "avg_temp_max_c": round(stats["temp_max"], 1),
+        "avg_temp_min_c": round(stats["temp_min"], 1),
+        "avg_humidity_pct": round(stats["humidity_mean"], 1),
+        "solar_radiation_mj_m2_day": round(stats["solar_rad_mean"], 1),
+        "rainy_days": stats["precip_days"],
+        "source": weather_data.get("source", "unknown"),
+    }

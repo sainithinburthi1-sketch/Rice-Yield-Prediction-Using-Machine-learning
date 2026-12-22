@@ -35,7 +35,7 @@ function YieldGauge({ value, maxVal = 55 }) {
   }, [value]);
 
   const range = YIELD_RANGES.find((r) => value >= r.min && value < r.max) || YIELD_RANGES[4];
-  const percentage = (displayVal / maxVal) * 100;
+  const percentage = Math.min(100, (displayVal / maxVal) * 100);
 
   // SVG arc parameters
   const R = 80;
@@ -128,10 +128,10 @@ export default function ResultPanel({ result, loading, error }) {
       <div className="result-loading">
         <div className="loading-spinner" />
         <div className="loading-steps">
-          <p className="loading-title">Analyzing Satellite & Field Data...</p>
-          <p className="loading-sub">🛰️ Fetching Sentinel-2 imagery</p>
-          <p className="loading-sub">🌦️ Processing weather history</p>
-          <p className="loading-sub">🌱 Querying soil properties</p>
+          <p className="loading-title">Preparing estimate...</p>
+          <p className="loading-sub">🛰️ Preparing vegetation inputs</p>
+          <p className="loading-sub">🌦️ Preparing weather inputs</p>
+          <p className="loading-sub">🌱 Preparing soil inputs</p>
           <p className="loading-sub">🧠 Running deep learning model</p>
         </div>
       </div>
@@ -144,7 +144,7 @@ export default function ResultPanel({ result, loading, error }) {
         <div className="error-icon">⚠️</div>
         <p className="error-title">Prediction Failed</p>
         <p className="error-msg">{error}</p>
-        <p className="error-hint">Make sure the backend server is running on port 8000.</p>
+        <p className="error-hint">Check the data mode, season and backend connection.</p>
       </div>
     );
   }
@@ -169,16 +169,19 @@ export default function ResultPanel({ result, loading, error }) {
 
   return (
     <div className="result-panel">
+      <div className="data-source-badge" role="status">Mode: {result.mode} · Model: {result.model_metadata?.training_source}</div>
+      {result.warnings?.map((warning, i) => <p key={i} className="predict-hint">{warning}</p>)}
+      {Number.isFinite(result.cropland_probability) && <p className="predict-hint">General cropland probability: {(result.cropland_probability * 100).toFixed(0)}% (not rice-specific verification).</p>}
+      {result.model_metadata?.test_metrics && <p className="predict-hint">Held-out MAE: {result.model_metadata.test_metrics.mae_q_acre.toFixed(2)} q/acre · R²: {result.model_metadata.test_metrics.r2.toFixed(2)} ({result.model_metadata.training_source})</p>}
       {/* Main Gauge */}
       <YieldGauge value={yield_quintals_per_acre} />
 
       {/* Key Metrics */}
       <div className="result-metrics">
         <div className="metric-box">
-          <span className="metric-label">Confidence Range</span>
+          <span className="metric-label">{result.interval_label || "Calibration interval"}</span>
           <span className="metric-value">
-            {confidence_interval?.low} – {confidence_interval?.high}
-            <span className="metric-unit"> q/acre</span>
+            {confidence_interval ? `${confidence_interval.low} – ${confidence_interval.high} q/acre` : "Unavailable"}
           </span>
         </div>
         <div className="metric-box">

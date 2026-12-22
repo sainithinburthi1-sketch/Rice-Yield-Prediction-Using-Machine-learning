@@ -1,134 +1,166 @@
-# Rice Yield Forecasting Using Machine Learning
+# Rice Yield Estimation — React + FastAPI + Machine Learning
 
-> Deep Learning + Remote Sensing for Precision Agriculture
+A precision-agriculture research prototype with a map-based interface, crop-field
+polygon drawing, satellite, weather and soil features, and a regression pipeline.
 
-An end-to-end AI application that predicts **rice crop yield in quintals per acre** using:
-- 🛰️ **Satellite Imagery** (Google Earth Engine / Sentinel-2) → NDVI, EVI, LSWI
-- 🌦️ **Weather Data** (Open-Meteo API) → Temperature, Rainfall, Humidity, Solar Radiation
-- 🌱 **Soil Data** (SoilGrids ISRIC) → Clay, Sand, Organic Carbon, pH, Bulk Density
-- 🧠 **Deep Learning** (TensorFlow/Keras) → Dense neural network trained on synthetic Indian crop data
+**Two separate models:** The field application starts with an explicitly synthetic
+training model. A second, independently evaluated research benchmark uses reported
+Punjab district harvests and historical MODIS/MERRA-2 observations. Regional
+evaluation does not establish the accuracy of individual-field estimates.
 
----
+## Quick start (Python 3.12 and Node 24)
 
-## Project Structure
-
-```
-Rice Yield Forecasting/
-├── backend/
-│   ├── main.py                  # FastAPI app
-│   ├── requirements.txt
-│   ├── services/
-│   │   ├── gee_service.py       # Google Earth Engine + simulation
-│   │   ├── weather_service.py   # Open-Meteo weather data
-│   │   ├── soil_service.py      # SoilGrids soil data
-│   │   └── prediction_service.py# ML inference pipeline
-│   ├── models/
-│   │   └── train_model.py       # Auto-trains on first run
-│   └── utils/
-│       └── feature_engineering.py
-└── frontend/
-    └── src/
-        ├── App.jsx              # Main application
-        ├── components/
-        │   ├── MapSelector.jsx  # Interactive Leaflet map
-        │   ├── ResultPanel.jsx  # Yield prediction + gauge
-        │   ├── NDVIChart.jsx    # Vegetation time series
-        │   ├── WeatherPanel.jsx # Weather summary cards
-        │   └── SoilPanel.jsx    # Soil properties + radar chart
-        └── services/
-            └── api.js           # Backend API calls
-```
-
----
-
-## Quick Start
-
-### 1. Backend
-
+Terminal 1:
 ```bash
 cd backend
+python -m venv .venv
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+# Linux/macOS: source .venv/bin/activate
 pip install -r requirements.txt
-uvicorn main:app --reload --host 0.0.0.0 --port 8000
+python -m models.train_model
+uvicorn main:app --reload --port 8000
 ```
 
-The model trains automatically on first startup (~30 seconds).
-
-### Makefile
-
-If you have `make` installed, you can use the top-level Makefile to install dependencies and start the app:
-
-```bash
-make install
-make backend
-make frontend
-```
-
-### 2. Frontend
-
+Terminal 2:
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
-Open http://localhost:5173
+Open http://localhost:5173. FastAPI interactive docs: http://localhost:8000/docs.
+Demo mode runs without Earth Engine or other live data providers; the map may still
+require external basemap tiles. You can also use `make install`, `make backend`,
+and `make frontend` in separate terminals.
 
----
+## Deployment
 
-## Google Earth Engine Setup (Optional)
+Run `docker compose up --build` at the repository root and visit
+http://localhost:8080. The frontend uses Nginx to proxy `/api` to FastAPI;
+no browser request to localhost:8000 is needed in production. For independent
+hosting, set build-time `VITE_API_URL` to the deployed HTTPS backend and set
+backend `CORS_ORIGINS` to your exact frontend origin. Docker build and
+authenticated live-service access require network and provider configuration.
 
-The app works without GEE using realistic simulation. To enable real satellite imagery:
+## Data modes
 
-**Option A — Service Account:**
+- **Demo:** simulations only; synthetic model evaluation is not field accuracy.
+- **Observed historical inputs:** requires a completed historical season (30–240 days),
+  a drawn polygon, user confirmation that it contains rice, valid satellite
+  observations, complete weather, and soil properties. It estimates general crop
+  probability using Dynamic World; a low score blocks the estimate. This is a
+  heuristic cropland screen, not rice-species identification. Flooded rice may
+  be missed; field verification is still necessary. If providers fail, the API
+  rejects the request instead of silently substituting simulated data. Historical
+  inputs do not make a synthetic-trained model field-validated.
+
+Enable Google Earth Engine for observed mode:
 ```bash
-set GEE_SERVICE_ACCOUNT_EMAIL=your-sa@project.iam.gserviceaccount.com
-set GEE_SERVICE_ACCOUNT_KEY=path/to/key.json
+cd backend
+pip install -r requirements-gee.txt
+# Run the following in Python (requires approved Earth Engine access):
+# import ee
+# ee.Authenticate()
+# ee.Initialize(project="YOUR_CLOUD_PROJECT")
+```
+Set GEE_PROJECT in the backend environment; optional service account credentials can
+be referenced by GEE_SERVICE_ACCOUNT_EMAIL and GEE_SERVICE_ACCOUNT_KEY (local file path).
+Never commit credentials. For Docker set INSTALL_GEE=true before building and mount
+credentials securely into the backend container, with the path stored in
+GEE_SERVICE_ACCOUNT_KEY. A registered Earth Engine project and internet access are required.
+SoilGrids and Open-Meteo availability is external to this project.
+
+## Actual reported yield benchmark — Punjab
+
+The checked-in `backend/data/punjab_district_yield.csv` is a derived, attributed public
+dataset of 426 district-year records, 2000–2024. Reported government APY harvest
+yields are joined to published historical MERRA-2 and MODIS features. See
+[data provenance](backend/data/README.md).
+
+```bash
+cd backend
+python -m models.train_regional_model
 ```
 
-**Option B — Interactive Auth:**
-```python
-import ee
-ee.Authenticate()
-ee.Initialize()
+Train on 2000–2015; select model on 2016–2017; refit through 2017; calibrate on
+2018–2020; test on 2021–2024 (72 records). Ridge, Random Forest and MLP are compared
+on selection MAE. The selected Ridge model's held-out results:
+
+| Metric | Selected Ridge | Mean-yield baseline |
+|---|---:|---:|
+| MAE (kg/ha) | 305.33 | 642.21 |
+| RMSE (kg/ha) | 374.73 | 738.16 |
+| R² | 0.5752 | -0.6482 |
+
+A nominal 90% absolute-residual interval had **87.5% empirical coverage** on the test
+records. Results may vary with dependency versions and dataset revisions. Full
+metrics: [regional_metrics.json](backend/data/regional_metrics.json).
+This is retrospective, Punjab-only, district-level research; no geographic holdout
+or individual-field validation. It is deliberately not loaded by the field API.
+
+## Field model: real-data training workflow
+
+The default 18-feature model learns from generated targets. Its preprocessing
+pipeline fits only the training split; separate calibration and test partitions
+report MAE, RMSE, R² and residual interval coverage. No interval is shown for
+observed inputs if the model was calibrated only on synthetic data.
+
+To train using actual field harvests, prepare a CSV with:
+`latitude,longitude,start_date,end_date,harvest_year,yield_kg_ha,field_geojson`.
+The last column is a CSV-quoted JSON array of [longitude, latitude] vertices.
+
+```bash
+cd backend
+python -m models.build_measured_dataset data/private/harvests.csv data/private/aligned.csv
+python -m models.train_model --csv data/private/aligned.csv --output models/measured.joblib
+# Set RICE_MODEL_PATH to the absolute path of the measured.joblib artifact, then restart API.
 ```
 
----
+The ingester excludes failures and records rejected rows. At least three harvest
+years and 30 records per chronological training, calibration and test partition
+are required. Keep private field data outside git. Use only trusted local joblib
+artifacts; never deserialize an untrusted model. The legacy .pkl files are not used
+by this version.
 
-## API Endpoints
+## Features, units, and quality checks
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/health` | Health check |
-| POST | `/predict` | Full yield prediction |
-| GET | `/vegetation` | NDVI/EVI/LSWI time series |
-| GET | `/weather` | Weather summary |
-| GET | `/soil` | Soil properties |
-| GET | `/ndvi-tile` | GEE tile URL for map |
-| GET | `/example-locations` | Demo Indian locations |
+| Feature | Input / units |
+|---|---|
+| NDVI, EVI, LSWI | Sentinel-2 scaled reflectance, cloud/shadow-masked, field aggregation |
+| Temperature, humidity | °C and % |
+| Rainfall | mm over season; rainy days >1 mm |
+| Solar energy | MJ/m²/day |
+| Clay, sand, silt, soil organic carbon | mass % |
+| pH, bulk density | pH units, g/cm³ |
+| Target yield | q/acre; 1 q/acre ≈ 247.105 kg/ha |
 
----
+SoilGrids 0–5, 5–15 and 15–30 cm layers are thickness-weighted; SoilGrids is a
+modeled regional soil product, not in-field sampling. Weather and soil use
+the approximate field center, not plot measurement. Sentinel-2 image coverage,
+pixel quality, rice variety, irrigation, nutrients, pests, and management
+remain limitations. Do not use demonstration outputs for farming decisions.
 
-## Yield Ranges (India)
+Data documentation: [Sentinel-2 SR Harmonized](https://developers.google.com/earth-engine/datasets/catalog/COPERNICUS_S2_SR_HARMONIZED),
+[Dynamic World](https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_DYNAMICWORLD_V1),
+[SoilGrids units and depths](https://docs.isric.org/globaldata/soilgrids/SoilGrids_faqs_01.html),
+[Open-Meteo archive](https://open-meteo.com/en/docs/historical-weather-api).
 
-| Category | Yield | Example Regions |
-|----------|-------|-----------------|
-| Low | < 15 q/acre | Rainfed Odisha, Assam |
-| Below Average | 15–25 q/acre | Bihar, parts of UP |
-| Average | 25–35 q/acre | West Bengal, AP |
-| Good | 35–42 q/acre | Tamil Nadu, Haryana |
-| Excellent | > 42 q/acre | Punjab (irrigated) |
+## API and tests
 
-*1 quintal = 100 kg. National average: ~26 q/acre (2023)*
+- POST `/predict`: coordinates, dates, mode, polygon and rice confirmation.
+- GET `/health`: model readiness (503 if unavailable).
+- GET `/research/benchmark`: real regional research metrics.
+- GET `/vegetation`, `/weather`, `/soil`, `/ndvi-tile`: source-specific utilities.
+- GET `/example-locations`: illustrative map markers, not verified yield statistics.
 
----
+```bash
+cd backend
+python -m unittest discover -s tests -v
+cd ../frontend
+npm test
+npm run build
+```
 
-## Tech Stack
-
-| Layer | Technology |
-|-------|-----------|
-| Frontend | React 18 + Vite, Leaflet.js, Recharts |
-| Backend | Python FastAPI + Uvicorn |
-| ML Model | TensorFlow/Keras (Dense + BN + Dropout) |
-| Satellite | Google Earth Engine (Sentinel-2) |
-| Weather | Open-Meteo Historical Archive API |
-| Soil | SoilGrids ISRIC REST API |
+CI runs test, training and frontend build jobs. Tests exercise input validation,
+unit conversion, polygon validation, synthetic mode, provider failure, and
+the distinction between input provenance and model accuracy.

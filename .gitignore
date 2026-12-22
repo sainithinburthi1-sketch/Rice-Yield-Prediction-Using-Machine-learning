@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+*.joblib
+*.metrics.json
+*.tmp
+*.rejects.json
+credentials*.json
+service-account*.json
+backend/data/private/

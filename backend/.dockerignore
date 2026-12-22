@@ -1,0 +1,10 @@
+__pycache__
+**/__pycache__
+*.pyc
+*.pkl
+*.joblib
+*.tmp
+.env
+data/private
+credentials*.json
+service-account*.json

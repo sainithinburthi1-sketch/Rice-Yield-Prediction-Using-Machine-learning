@@ -4,6 +4,7 @@ Fetches soil property data from the SoilGrids REST API (ISRIC World Soil Informa
 Returns clay, sand, silt, organic carbon, pH, and bulk density for a given location.
 """
 import logging
+import math
 from typing import Dict, Any, Optional
 import httpx
 
@@ -17,12 +18,12 @@ async def fetch_soil_data(lat: float, lon: float) -> Dict[str, Any]:
     Fetch soil properties from SoilGrids API at 0–30 cm depth.
     Falls back to simulated values if API is unavailable.
     """
-    properties = ["clay", "sand", "silt", "oc", "phh2o", "bdod"]
+    properties = ["clay", "sand", "silt", "soc", "phh2o", "bdod"]
     params = {
         "lon": lon,
         "lat": lat,
         "property": properties,
-        "depth": "0-30cm",
+        "depth": ["0-5cm", "5-15cm", "15-30cm"],
         "value": "mean",
     }
 
@@ -39,39 +40,38 @@ async def fetch_soil_data(lat: float, lon: float) -> Dict[str, Any]:
 
 def _parse_soilgrids_response(data: Dict[str, Any]) -> Dict[str, Any]:
     """Parse the SoilGrids API response into a flat dict with physical units."""
+    # SoilGrids standard layers: thickness-weighted 0–30 cm average.
+    # https://docs.isric.org/globaldata/soilgrids/SoilGrids_faqs_01.html
+    weights = {"0-5cm": 5, "5-15cm": 10, "15-30cm": 15}
+    names = {"clay": "clay", "sand": "sand", "silt": "silt",
+             "soc": "organic_carbon", "phh2o": "ph", "bdod": "bulk_density"}
+    factors = {"clay": 10, "sand": 10, "silt": 10, "soc": 10,
+               "phh2o": 10, "bdod": 100}
     result = {"source": "soilgrids"}
-    try:
-        layers = data.get("properties", {}).get("layers", [])
-        for layer in layers:
-            name = layer.get("name", "")
-            depths = layer.get("depths", [])
-            if depths:
-                # Get the 0-30cm depth value
-                val = depths[0].get("values", {}).get("mean")
-                unit_factor = layer.get("unit_measure", {}).get("d_factor", 1)
-                if val is not None:
-                    actual_val = val / unit_factor
-                    if name == "clay":
-                        result["clay"] = round(actual_val, 1)        # g/kg → %
-                    elif name == "sand":
-                        result["sand"] = round(actual_val, 1)
-                    elif name == "silt":
-                        result["silt"] = round(actual_val, 1)
-                    elif name == "oc":
-                        result["organic_carbon"] = round(actual_val, 2)  # g/kg
-                    elif name == "phh2o":
-                        result["ph"] = round(actual_val / 10, 2)     # pH × 10
-                    elif name == "bdod":
-                        result["bulk_density"] = round(actual_val / 100, 2)  # cg/cm³
-    except Exception as e:
-        logger.error(f"SoilGrids parse error: {e}")
-
-    # Fill any missing values with defaults
-    defaults = {"clay": 28.0, "sand": 42.0, "silt": 30.0,
-                 "organic_carbon": 1.1, "ph": 6.4, "bulk_density": 1.35}
-    for k, v in defaults.items():
-        result.setdefault(k, v)
-
+    layers = data.get("properties", {}).get("layers", [])
+    for layer in layers:
+        name = layer.get("name")
+        if name not in names:
+            continue
+        factor = float(layer.get("unit_measure", {}).get("d_factor", factors[name]))
+        if not math.isfinite(factor) or factor <= 0:
+            raise ValueError(f"Invalid conversion factor for {name}")
+        values = {}
+        for depth in layer.get("depths", []):
+            label = depth.get("label")
+            raw = depth.get("values", {}).get("mean")
+            if label in weights and raw is not None and math.isfinite(float(raw)):
+                values[label] = float(raw) / factor
+        if set(values) != set(weights):
+            raise ValueError(f"Incomplete 0–30 cm soil layer: {name}")
+        value = sum(values[key] * weight for key, weight in weights.items()) / 30
+        # SOC after d_factor is g/kg; the training feature is mass percent.
+        if name == "soc":
+            value /= 10
+        result[names[name]] = round(value, 3)
+    missing = set(names.values()) - set(result)
+    if missing:
+        raise ValueError("Missing SoilGrids properties: " + ", ".join(sorted(missing)))
     return result
 
 
@@ -81,7 +81,7 @@ def _simulate_soil_data(lat: float, lon: float) -> Dict[str, Any]:
     Broadly realistic for Indian agricultural regions.
     """
     import random
-    random.seed(int(abs(lat * 77) + abs(lon * 33)))
+    rng = random.Random(int(abs(lat * 77) + abs(lon * 33)))
 
     # Indo-Gangetic Plain → heavier clay, alluvial
     # Deccan → red soils, lower OC
@@ -89,12 +89,12 @@ def _simulate_soil_data(lat: float, lon: float) -> Dict[str, Any]:
     is_gangetic = 20 < lat < 32 and 72 < lon < 92
     is_coastal = lon > 79 and lat < 18
 
-    clay = random.gauss(35 if is_gangetic else 22, 5)
-    sand = random.gauss(25 if is_gangetic else 45, 7)
+    clay = rng.gauss(35 if is_gangetic else 22, 5)
+    sand = rng.gauss(25 if is_gangetic else 45, 7)
     silt = 100 - clay - sand
-    oc = random.gauss(1.4 if is_gangetic else 0.9, 0.3)
-    ph = random.gauss(6.5 if not is_coastal else 5.8, 0.4)
-    bd = random.gauss(1.30 if is_gangetic else 1.45, 0.1)
+    oc = rng.gauss(1.4 if is_gangetic else 0.9, 0.3)
+    ph = rng.gauss(6.5 if not is_coastal else 5.8, 0.4)
+    bd = rng.gauss(1.30 if is_gangetic else 1.45, 0.1)
 
     return {
         "source": "simulated",

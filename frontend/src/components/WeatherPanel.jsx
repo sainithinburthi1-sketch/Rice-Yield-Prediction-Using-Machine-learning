@@ -31,7 +31,7 @@ export default function WeatherPanel({ weather }) {
     {
       icon: '🌡️',
       label: 'Avg Temperature',
-      value: weather.avg_temp_max_c ?? weather.avg_temperature_c ?? '—',
+      value: weather.avg_temperature_c ?? weather.avg_temp_max_c ?? '—',
       unit: '°C',
       color: '#f97316',
     },
@@ -59,8 +59,8 @@ export default function WeatherPanel({ weather }) {
     {
       icon: '☀️',
       label: 'Solar Radiation',
-      value: weather.avg_solar_radiation ?? '—',
-      unit: ' W/m²',
+      value: weather.solar_radiation_mj_m2_day ?? '—',
+      unit: ' MJ/m²/day',
       color: '#eab308',
     },
   ];

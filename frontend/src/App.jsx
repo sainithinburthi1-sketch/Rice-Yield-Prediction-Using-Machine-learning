@@ -2,13 +2,14 @@
  * Rice Yield Forecasting Application
  * Main application shell with sidebar + map layout
  */
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useRef } from 'react';
 import MapSelector from './components/MapSelector';
 import ResultPanel from './components/ResultPanel';
 import NDVIChart from './components/NDVIChart';
 import WeatherPanel from './components/WeatherPanel';
 import SoilPanel from './components/SoilPanel';
 import { predictYield } from './services/api';
+import { canPredict, fieldCenter } from './predictionValidation';
 import './App.css';
 
 const TABS = [
@@ -37,19 +38,38 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [result, setResult] = useState(null);
+  const [mode, setMode] = useState('demo');
+  const [field, setField] = useState([]);
+  const [drawing, setDrawing] = useState(false);
+  const [riceConfirmed, setRiceConfirmed] = useState(false);
+  const requestId = useRef(0);
+  const invalidate = () => { requestId.current += 1; setResult(null); setError(null); setLoading(false); };
+  const addVertex = (vertex) => {
+    invalidate();
+    setRiceConfirmed(false);
+    setField(prev => prev.length < 100 ? [...prev, vertex] : prev);
+  };
+  const finishField = () => {
+    if (field.length < 3) return;
+    setDrawing(false);
+    setSelectedLocation(fieldCenter(field));
+    invalidate();
+  };
 
   const handleLocationSelect = useCallback((loc) => {
+    requestId.current += 1;
     setSelectedLocation(loc);
+    setField([]);
+    setRiceConfirmed(false);
     setResult(null);
     setError(null);
+    setLoading(false);
   }, []);
 
   const handlePredict = async () => {
-    if (!selectedLocation) {
-      alert('Please select a location on the map first.');
-      return;
-    }
+    if (!canPredict({ loading, drawing, location: selectedLocation, start: startDate, end: endDate, mode, field, riceConfirmed })) return;
 
+    const id = ++requestId.current;
     setLoading(true);
     setError(null);
     setResult(null);
@@ -61,13 +81,16 @@ export default function App() {
         longitude: selectedLocation.lon,
         start_date: startDate,
         end_date: endDate,
+        mode,
+        field: field.length >= 3 ? field : null,
+        rice_confirmed: riceConfirmed,
       });
-      setResult(data);
+      if (id === requestId.current) setResult(data);
     } catch (err) {
       const msg = err?.response?.data?.detail || err.message || 'Unknown error occurred';
-      setError(msg);
+      if (id === requestId.current) setError(typeof msg === "string" ? msg : "Please check the input fields.");
     } finally {
-      setLoading(false);
+      if (id === requestId.current) setLoading(false);
     }
   };
 
@@ -83,7 +106,7 @@ export default function App() {
           <span className="brand-icon">🌾</span>
           <div>
             <h1 className="brand-title">Rice Yield Forecasting</h1>
-            <p className="brand-subtitle">Satellite · Deep Learning · Precision Agriculture</p>
+            <p className="brand-subtitle">Satellite · Regression · Research Prototype</p>
           </div>
         </div>
         <div className="header-badges">
@@ -111,6 +134,9 @@ export default function App() {
             <MapSelector
               selectedLocation={selectedLocation}
               onLocationSelect={handleLocationSelect}
+              drawing={drawing}
+              onVertex={addVertex}
+              field={field}
             />
           </div>
 
@@ -124,6 +150,22 @@ export default function App() {
               )}
             </div>
 
+            <div className="control-group">
+              <label className="control-label" htmlFor="data-mode">Data mode</label>
+              <select className="date-input" id="data-mode" value={mode} onChange={e => {
+                invalidate(); setMode(e.target.value);
+              }}>
+                <option value="demo">Demo — simulated data</option>
+                <option value="observed">Observed historical inputs</option>
+              </select>
+              <p className="predict-hint">{mode === 'demo' ? 'Demonstration only; no live services required.' : 'Requires working data services, completed season, and rice field boundary. Model provenance will be shown with the result.'}</p>
+              <div className="season-presets">
+                <button className="preset-btn" disabled={drawing} onClick={() => { invalidate(); setField([]); setRiceConfirmed(false); setDrawing(true); }}>Draw field</button>
+                <button className="preset-btn" disabled={!drawing || field.length < 3} onClick={finishField}>Finish ({field.length} points)</button>
+                <button className="preset-btn" onClick={() => { invalidate(); setDrawing(false); setField([]); setRiceConfirmed(false); }}>Clear boundary</button>
+              </div>
+              {field.length >= 3 && !drawing && <label className="control-label"><input type="checkbox" checked={riceConfirmed} onChange={e => { invalidate(); setRiceConfirmed(e.target.checked); }} /> I confirm this is a rice field.</label>}
+            </div>
             <div className="controls-grid">
               <div className="control-group">
                 <label className="control-label">Season Start</label>
@@ -131,7 +173,7 @@ export default function App() {
                   type="date"
                   id="start-date"
                   value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
+                  onChange={(e) => { invalidate(); setStartDate(e.target.value); }}
                   className="date-input"
                   max={endDate}
                 />
@@ -142,7 +184,7 @@ export default function App() {
                   type="date"
                   id="end-date"
                   value={endDate}
-                  onChange={(e) => setEndDate(e.target.value)}
+                  onChange={(e) => { invalidate(); setEndDate(e.target.value); }}
                   className="date-input"
                   min={startDate}
                 />
@@ -159,7 +201,7 @@ export default function App() {
               ].map((p) => (
                 <button
                   key={p.label}
-                  onClick={() => { setStartDate(p.start); setEndDate(p.end); }}
+                  onClick={() => { invalidate(); setStartDate(p.start); setEndDate(p.end); }}
                   className="preset-btn"
                 >
                   {p.label}
@@ -170,7 +212,7 @@ export default function App() {
             <button
               id="predict-btn"
               onClick={handlePredict}
-              disabled={loading || !selectedLocation}
+              disabled={!canPredict({ loading, drawing, location: selectedLocation, start: startDate, end: endDate, mode, field, riceConfirmed })}
               className={`predict-btn ${loading ? 'loading' : ''} ${!selectedLocation ? 'disabled' : ''}`}
             >
               {loading ? (
@@ -224,7 +266,7 @@ export default function App() {
                   <h2 className="card-title">Vegetation Index Time Series</h2>
                 </div>
                 <p className="tab-description">
-                  NDVI, EVI, and LSWI derived from Sentinel-2 satellite imagery over the growing season.
+                  Vegetation indices over the selected season. Source: {result?.data_sources?.vegetation || "not loaded"}.
                 </p>
                 <NDVIChart timeSeries={result?.ndvi_time_series} />
               </div>
@@ -237,7 +279,7 @@ export default function App() {
                   <h2 className="card-title">Growing Season Weather</h2>
                 </div>
                 <p className="tab-description">
-                  Historical weather data from Open-Meteo for the selected location and season.
+                  Weather for the selected season. Source: {result?.data_sources?.weather || "not loaded"}.
                 </p>
                 <WeatherPanel weather={result?.weather_summary} />
               </div>
@@ -250,7 +292,7 @@ export default function App() {
                   <h2 className="card-title">Soil Properties</h2>
                 </div>
                 <p className="tab-description">
-                  Soil texture, organic carbon, pH, and physical properties from SoilGrids ISRIC at 0–30 cm depth.
+                  Soil properties at 0–30 cm depth. Source: {result?.data_sources?.soil || "not loaded"}.
                 </p>
                 <SoilPanel soil={result?.soil_summary} />
               </div>
