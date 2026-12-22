@@ -10,9 +10,9 @@ evaluation does not establish the accuracy of individual-field estimates.
 
 ## RiceSense web portal
 
-**Live project website:** [RiceSense Yield Portal](https://ricesense-yield-portal.attem-abhira-2123.chatgpt.site) — publicly accessible demo portal.
+**Live project website:** [RiceSense Yield Portal](https://sainithinburthi1-sketch.github.io/Rice-Yield-Prediction-Using-Machine-learning/) — publicly accessible demo portal. — publicly accessible demo portal.
 
-The static portal is in `docs/`. The live link above uses the deployed RiceSense Site. Optionally, GitHub Pages can also publish this folder from `main /docs` via Settings → Pages → Deploy from a branch (only after enabling Pages).
+The static portal is in `docs/` and is published using the dedicated GitHub Pages workflow in `.github/workflows/pages.yml`. It is deployed from `main`; use Settings → Pages → GitHub Actions as the source. The workflow tests browser inference before publishing.
 
 Demo mode runs the exported StandardScaler and MLP model in the browser (18 editable simulated features). The public district research chart and CSV use reported harvest data; field estimates remain synthetic and unvalidated. Prediction history stays in your browser. Observed mode requires a separately deployed, configured HTTPS FastAPI backend; enter its URL in Backend settings. No simulated fallback is accepted as observed data.
 
