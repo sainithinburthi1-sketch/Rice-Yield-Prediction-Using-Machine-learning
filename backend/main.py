@@ -8,12 +8,16 @@ import os
 import sys
 import logging
 from contextlib import asynccontextmanager
-from datetime import datetime, timedelta
-from typing import Optional
+from datetime import datetime, date
+from typing import Literal
+import json
+from pathlib import Path
+import asyncio
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
+from utils.geometry import validate_field
 
 # Add project root to path
 sys.path.insert(0, os.path.dirname(__file__))
@@ -44,16 +48,16 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="Rice Yield Forecasting API",
-    description="Deep learning–based rice yield prediction using satellite, weather, and soil data.",
-    version="1.0.0",
+    description="Retrospective rice yield estimation prototype with explicit data provenance.",
+    version="2.0.0",
     lifespan=lifespan,
 )
 
 # Allow React dev server
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://localhost:3000", "*"],
-    allow_credentials=True,
+    allow_origins=[origin.strip() for origin in os.getenv("CORS_ORIGINS", "http://localhost:5173,http://localhost:3000").split(",") if origin.strip()],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -68,6 +72,10 @@ class PredictionRequest(BaseModel):
     longitude: float = Field(..., ge=-180, le=180, description="Longitude of the field")
     start_date: str = Field(..., description="Growing season start date (YYYY-MM-DD)")
     end_date: str = Field(..., description="Growing season end date (YYYY-MM-DD)")
+
+    mode: Literal["demo", "observed"] = "demo"
+    field: list[tuple[float, float]] | None = None
+    rice_confirmed: bool = False
 
     class Config:
         json_schema_extra = {
@@ -84,74 +92,94 @@ class PredictionRequest(BaseModel):
 # Routes
 # ---------------------------------------------------------------------------
 
+def validate_dates(start, end, mode="observed"):
+    try:
+        sd, ed = date.fromisoformat(start), date.fromisoformat(end)
+        if not 30 <= (ed - sd).days <= 240:
+            raise ValueError("Season must be 30–240 days")
+        if mode == "observed" and (sd < date(2017, 3, 28) or ed >= date.today()):
+            raise ValueError("Observed mode requires a completed historical Sentinel-2 season")
+        return sd, ed
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
 @app.get("/health", tags=["System"])
 async def health_check():
-    """API health check endpoint."""
-    return {
-        "status": "ok",
-        "timestamp": datetime.now().isoformat(),
-        "version": "1.0.0",
-    }
+    from services.prediction_service import model_status
+    from fastapi.responses import JSONResponse
+    metadata = model_status()
+    return JSONResponse(status_code=200 if metadata else 503, content={
+        "status": "ok" if metadata else "model_unavailable",
+        "version": "2.0.0",
+        "training_source": metadata["training_source"] if metadata else None,
+    })
 
 
 @app.post("/predict", tags=["Prediction"])
 async def predict_yield(request: PredictionRequest):
-    """
-    Main prediction endpoint.
-    Fetches satellite, weather, and soil data dynamically then runs the deep learning model.
-    Returns predicted yield in quintals/acre.
-    """
+    from services.gee_service import fetch_vegetation_indices, _simulate_vegetation_indices
+    from services.weather_service import fetch_weather_data, _simulate_weather
+    from services.soil_service import fetch_soil_data, _simulate_soil_data
+    from services.prediction_service import predict_yield as run_prediction, model_status
     lat, lon = request.latitude, request.longitude
     start, end = request.start_date, request.end_date
-
-    logger.info(f"Prediction request: ({lat}, {lon}) {start} → {end}")
-
-    # Validate dates
+    sd, ed = validate_dates(start, end, request.mode)
     try:
-        sd = datetime.strptime(start, "%Y-%m-%d")
-        ed = datetime.strptime(end, "%Y-%m-%d")
-        if ed <= sd:
-            raise ValueError("end_date must be after start_date")
-        if (ed - sd).days < 30:
-            raise ValueError("Season must be at least 30 days")
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
-
-    # Fetch all data sources in parallel
-    import asyncio
-    from services.gee_service import fetch_vegetation_indices
-    from services.weather_service import fetch_weather_data
-    from services.soil_service import fetch_soil_data
-    from services.prediction_service import predict_yield as run_prediction
-
-    vegetation_data, weather_data, soil_data = await asyncio.gather(
-        asyncio.get_event_loop().run_in_executor(
-            None, fetch_vegetation_indices, lat, lon, start, end
-        ),
-        fetch_weather_data(lat, lon, start, end),
-        fetch_soil_data(lat, lon),
-    )
-
-    # Run inference
-    result = run_prediction(vegetation_data, weather_data, soil_data, lat, lon)
-
-    # Add NDVI time series to response for charts
-    result["ndvi_time_series"] = vegetation_data.get("time_series", [])
-    result["location"] = {"latitude": lat, "longitude": lon}
-    result["season"] = {"start": start, "end": end}
-
+        field = validate_field(request.field, lat, lon)
+        if field:
+            lat = sum(point[1] for point in field) / len(field)
+            lon = sum(point[0] for point in field) / len(field)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    if not model_status():
+        raise HTTPException(status_code=503, detail="Model is not ready. Check backend logs.")
+    if request.mode == "observed":
+        if not field or not request.rice_confirmed:
+            raise HTTPException(status_code=400, detail="Draw a field boundary and confirm it is a rice field.")
+        try:
+            vegetation, weather, soil = await asyncio.wait_for(asyncio.gather(
+                asyncio.to_thread(fetch_vegetation_indices, lat, lon, start, end, field),
+                fetch_weather_data(lat, lon, start, end),
+                fetch_soil_data(lat, lon)), timeout=75)
+        except TimeoutError as exc:
+            raise HTTPException(status_code=504, detail="Data providers timed out. Try again later.") from exc
+        if vegetation.get("source") != "GEE" or weather.get("source") != "open-meteo" or soil.get("source") != "soilgrids":
+            raise HTTPException(status_code=503, detail="One or more observed data providers are unavailable. No simulated values were used.")
+        probability = vegetation.get("crop_probability")
+        if probability is None or not 0 <= probability <= 1:
+            raise HTTPException(status_code=422, detail="Insufficient satellite land-cover evidence to screen this field.")
+        if probability < 0.35:
+            raise HTTPException(status_code=422, detail="Low estimated cropland probability. Verify the boundary and season.")
+        if len(weather.get("daily", {}).get("precipitation_sum", [])) != (ed-sd).days + 1:
+            raise HTTPException(status_code=422, detail="Incomplete historical weather coverage.")
+    else:
+        vegetation = _simulate_vegetation_indices(lat, lon, start, end)
+        weather = _simulate_weather(lat, lon, start, end)
+        soil = _simulate_soil_data(lat, lon)
+    try:
+        result = await asyncio.to_thread(run_prediction, vegetation, weather, soil, lat, lon, request.mode)
+    except (ValueError, KeyError, TypeError) as exc:
+        raise HTTPException(status_code=422, detail="Invalid or incomplete input data: " + str(exc)) from exc
+    except RuntimeError as exc:
+        logger.exception("Prediction failed")
+        raise HTTPException(status_code=503, detail="Prediction model unavailable.") from exc
+    result.update(ndvi_time_series=vegetation.get("time_series", []),
+                  location={"latitude": lat, "longitude": lon},
+                  season={"start": start, "end": end},
+                  field=field, cropland_probability=vegetation.get("crop_probability"))
     return result
 
 
 @app.get("/vegetation", tags=["Data"])
 async def get_vegetation_data(
-    lat: float = Query(..., description="Latitude"),
-    lon: float = Query(..., description="Longitude"),
+    lat: float = Query(..., ge=-90, le=90, description="Latitude"),
+    lon: float = Query(..., ge=-180, le=180, description="Longitude"),
     start_date: str = Query(..., description="Start date YYYY-MM-DD"),
     end_date: str = Query(..., description="End date YYYY-MM-DD"),
 ):
     """Fetch vegetation index time series (NDVI, EVI, LSWI) from GEE."""
-    import asyncio
+    validate_dates(start_date, end_date)
     from services.gee_service import fetch_vegetation_indices
 
     data = await asyncio.get_event_loop().run_in_executor(
@@ -162,12 +190,13 @@ async def get_vegetation_data(
 
 @app.get("/weather", tags=["Data"])
 async def get_weather_data(
-    lat: float = Query(..., description="Latitude"),
-    lon: float = Query(..., description="Longitude"),
+    lat: float = Query(..., ge=-90, le=90, description="Latitude"),
+    lon: float = Query(..., ge=-180, le=180, description="Longitude"),
     start_date: str = Query(..., description="Start date YYYY-MM-DD"),
     end_date: str = Query(..., description="End date YYYY-MM-DD"),
 ):
     """Fetch historical weather data from Open-Meteo."""
+    validate_dates(start_date, end_date)
     from services.weather_service import fetch_weather_data, get_weather_summary
     raw = await fetch_weather_data(lat, lon, start_date, end_date)
     return get_weather_summary(raw)
@@ -175,8 +204,8 @@ async def get_weather_data(
 
 @app.get("/soil", tags=["Data"])
 async def get_soil_data(
-    lat: float = Query(..., description="Latitude"),
-    lon: float = Query(..., description="Longitude"),
+    lat: float = Query(..., ge=-90, le=90, description="Latitude"),
+    lon: float = Query(..., ge=-180, le=180, description="Longitude"),
 ):
     """Fetch soil properties from SoilGrids."""
     from services.soil_service import fetch_soil_data, get_soil_description
@@ -187,17 +216,24 @@ async def get_soil_data(
 
 @app.get("/ndvi-tile", tags=["Visualization"])
 async def get_ndvi_tile(
-    lat: float = Query(...),
-    lon: float = Query(...),
+    lat: float = Query(..., ge=-90, le=90),
+    lon: float = Query(..., ge=-180, le=180),
     start_date: str = Query(...),
     end_date: str = Query(...),
 ):
     """Get GEE NDVI tile URL for map overlay visualization."""
     from services.gee_service import get_ndvi_tile_url
-    url = get_ndvi_tile_url(lat, lon, start_date, end_date)
+    validate_dates(start_date, end_date)
+    url = await asyncio.to_thread(get_ndvi_tile_url, lat, lon, start_date, end_date)
     if url:
         return {"tile_url": url, "source": "GEE"}
     return {"tile_url": None, "source": "unavailable", "message": "GEE not authenticated"}
+
+
+@app.get("/research/benchmark", tags=["Reference"])
+async def regional_benchmark():
+    """Published district-level evaluation, separate from individual-field estimates."""
+    return json.loads((Path(__file__).parent / "data/regional_metrics.json").read_text(encoding="utf-8"))
 
 
 @app.get("/example-locations", tags=["Reference"])

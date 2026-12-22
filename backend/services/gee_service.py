@@ -27,7 +27,7 @@ def initialize_gee() -> bool:
     """
     Attempt to initialize Google Earth Engine.
     Supports service account key via GEE_SERVICE_ACCOUNT_KEY env var,
-    or falls back to ee.Initialize() with default credentials.
+    or falls back to ee.Initialize(project=os.getenv("GEE_PROJECT") or None) with default credentials.
     """
     if not GEE_AVAILABLE:
         return False
@@ -38,9 +38,9 @@ def initialize_gee() -> bool:
                 email=os.getenv("GEE_SERVICE_ACCOUNT_EMAIL", ""),
                 key_file=key_path,
             )
-            ee.Initialize(credentials)
+            ee.Initialize(credentials, project=os.getenv("GEE_PROJECT") or None)
         else:
-            ee.Initialize()
+            ee.Initialize(project=os.getenv("GEE_PROJECT") or None)
         logger.info("Google Earth Engine initialized successfully.")
         return True
     except Exception as e:
@@ -56,14 +56,14 @@ GEE_ACTIVE = initialize_gee()
 # Vegetation Index Computation via GEE
 # ---------------------------------------------------------------------------
 
-def _get_sentinel2_collection(lat: float, lon: float, start_date: str, end_date: str):
+def _get_sentinel2_collection(lat: float, lon: float, start_date: str, end_date: str, field=None):
     """Return a cloud-filtered Sentinel-2 Surface Reflectance collection."""
     point = ee.Geometry.Point([lon, lat])
-    region = point.buffer(5000)  # 5 km buffer
+    region = ee.Geometry.Polygon([field]) if field else point.buffer(100)
 
     collection = (
         ee.ImageCollection("COPERNICUS/S2_SR_HARMONIZED")
-        .filterDate(start_date, end_date)
+        .filterDate(start_date, ee.Date(end_date).advance(1, "day"))
         .filterBounds(region)
         .filter(ee.Filter.lt("CLOUDY_PIXEL_PERCENTAGE", 30))
     )
@@ -72,10 +72,15 @@ def _get_sentinel2_collection(lat: float, lon: float, start_date: str, end_date:
 
 def _add_indices(image):
     """Add NDVI, EVI, and LSWI bands to a Sentinel-2 image."""
-    nir = image.select("B8")
-    red = image.select("B4")
-    blue = image.select("B2")
-    swir = image.select("B11")
+    # SCL: vegetation, bare soil, water and unclassified pixels; exclude
+    # clouds, cloud shadows, snow, saturated pixels and missing data.
+    scl = image.select("SCL")
+    mask = scl.eq(4).Or(scl.eq(5)).Or(scl.eq(6)).Or(scl.eq(7))
+    reflectance = image.select(["B8", "B4", "B2", "B11"]).multiply(0.0001).updateMask(mask)
+    nir = reflectance.select("B8")
+    red = reflectance.select("B4")
+    blue = reflectance.select("B2")
+    swir = reflectance.select("B11")
 
     ndvi = nir.subtract(red).divide(nir.add(red)).rename("NDVI")
     evi = (
@@ -90,11 +95,11 @@ def _add_indices(image):
 
 
 def fetch_vegetation_indices_gee(
-    lat: float, lon: float, start_date: str, end_date: str
+    lat: float, lon: float, start_date: str, end_date: str, field=None
 ) -> Dict[str, Any]:
     """Fetch real vegetation index time series from Google Earth Engine."""
     try:
-        collection, region = _get_sentinel2_collection(lat, lon, start_date, end_date)
+        collection, region = _get_sentinel2_collection(lat, lon, start_date, end_date, field)
         with_indices = collection.map(_add_indices)
 
         def extract_values(image):
@@ -102,8 +107,8 @@ def fetch_vegetation_indices_gee(
             stats = image.select(["NDVI", "EVI", "LSWI"]).reduceRegion(
                 reducer=ee.Reducer.mean(),
                 geometry=region,
-                scale=30,
-                maxPixels=1e9,
+                scale=20,
+                maxPixels=1e6,
             )
             return ee.Feature(None, {
                 "date": date,
@@ -112,21 +117,31 @@ def fetch_vegetation_indices_gee(
                 "lswi": stats.get("LSWI"),
             })
 
-        feature_collection = with_indices.map(extract_values)
+        feature_collection = ee.FeatureCollection(with_indices.toList(with_indices.size()).map(lambda item: extract_values(ee.Image(item))))
         result = feature_collection.getInfo()
 
         time_series = []
         for feat in result.get("features", []):
             props = feat.get("properties", {})
-            time_series.append({
-                "date": props.get("date"),
-                "ndvi": props.get("ndvi") or 0.0,
-                "evi": props.get("evi") or 0.0,
-                "lswi": props.get("lswi") or 0.0,
-            })
+            if all(props.get(key) is not None and math.isfinite(props[key])
+                   for key in ("ndvi", "evi", "lswi")):
+                time_series.append({key: props[key] for key in ("date", "ndvi", "evi", "lswi")})
 
         time_series.sort(key=lambda x: x.get("date", ""))
-        return {"source": "GEE", "time_series": time_series}
+        if len({row["date"] for row in time_series}) < 3:
+            raise ValueError("Fewer than three usable satellite observation dates")
+        crop_check = None
+        if field:
+            dynamic_world = (ee.ImageCollection("GOOGLE/DYNAMICWORLD/V1")
+                             .filterBounds(region)
+                             .filterDate(start_date, ee.Date(end_date).advance(1, "day")))
+            if dynamic_world.size().getInfo() > 0:
+                # General cropland evidence, NOT rice-species classification.
+                crop_check = dynamic_world.select("crops").mean().reduceRegion(
+                    reducer=ee.Reducer.mean(), geometry=region, scale=20, maxPixels=1e6
+                ).get("crops").getInfo()
+        return {"source": "GEE", "time_series": time_series,
+                "crop_probability": crop_check, "geometry": "field_polygon" if field else "100m_buffer"}
 
     except Exception as e:
         logger.error(f"GEE vegetation fetch error: {e}")
@@ -168,7 +183,7 @@ def _simulate_vegetation_indices(
     Generate realistic synthetic NDVI/EVI/LSWI time series following
     a typical rice growing-season phenology curve (transplant → heading → harvest).
     """
-    random.seed(int(abs(lat * 100) + abs(lon * 100)))
+    rng = random.Random(int(abs(lat * 100) + abs(lon * 100)))
 
     start = datetime.strptime(start_date, "%Y-%m-%d")
     end = datetime.strptime(end_date, "%Y-%m-%d")
@@ -188,9 +203,9 @@ def _simulate_vegetation_indices(
 
         # Bell-shaped NDVI phenology: peaks at ~60% of season (heading stage)
         ndvi_base = 0.7 * math.sin(math.pi * t) + 0.15
-        ndvi = max(0.05, min(0.95, ndvi_base + random.gauss(0, 0.03)))
-        evi = max(0.02, ndvi * 0.82 + random.gauss(0, 0.02))
-        lswi = max(-0.2, ndvi * 0.55 - 0.05 + random.gauss(0, 0.02))
+        ndvi = max(0.05, min(0.95, ndvi_base + rng.gauss(0, 0.03)))
+        evi = max(0.02, ndvi * 0.82 + rng.gauss(0, 0.02))
+        lswi = max(-0.2, ndvi * 0.55 - 0.05 + rng.gauss(0, 0.02))
 
         time_series.append({
             "date": d.strftime("%Y-%m-%d"),
@@ -203,9 +218,9 @@ def _simulate_vegetation_indices(
 
 
 def fetch_vegetation_indices(
-    lat: float, lon: float, start_date: str, end_date: str
+    lat: float, lon: float, start_date: str, end_date: str, field=None
 ) -> Dict[str, Any]:
     """Main entry point: uses GEE if available, else simulation."""
     if GEE_ACTIVE:
-        return fetch_vegetation_indices_gee(lat, lon, start_date, end_date)
+        return fetch_vegetation_indices_gee(lat, lon, start_date, end_date, field)
     return _simulate_vegetation_indices(lat, lon, start_date, end_date)

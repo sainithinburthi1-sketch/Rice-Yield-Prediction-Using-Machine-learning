@@ -4,7 +4,7 @@
  * Shows India by default with example location markers.
  */
 import React from 'react';
-import { MapContainer, TileLayer, Marker, useMapEvents, Popup, ZoomControl } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, useMapEvents, Popup, ZoomControl, Polygon, Polyline } from 'react-leaflet';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
@@ -46,17 +46,18 @@ const EXAMPLE_LOCATIONS = [
 ];
 
 // Component to handle map click events
-function ClickHandler({ onLocationSelect }) {
+function ClickHandler({ onLocationSelect, drawing, onVertex }) {
   useMapEvents({
     click(e) {
       const { lat, lng } = e.latlng;
-      onLocationSelect({ lat: +lat.toFixed(6), lon: +lng.toFixed(6) });
+      if (drawing) onVertex([+lng.toFixed(6), +lat.toFixed(6)]);
+      else onLocationSelect({ lat: +lat.toFixed(6), lon: +lng.toFixed(6) });
     },
   });
   return null;
 }
 
-export default function MapSelector({ selectedLocation, onLocationSelect }) {
+export default function MapSelector({ selectedLocation, onLocationSelect, drawing, onVertex, field = [] }) {
 
   return (
     <div className="map-wrapper">
@@ -81,7 +82,11 @@ export default function MapSelector({ selectedLocation, onLocationSelect }) {
         />
 
         <ZoomControl position="bottomright" />
-        <ClickHandler onLocationSelect={onLocationSelect} />
+        <ClickHandler onLocationSelect={onLocationSelect} drawing={drawing} onVertex={onVertex} />
+        {field.length >= 3 && <Polygon positions={field.map(([lon, lat]) => [lat, lon])}
+          pathOptions={{ color: '#22c55e', fillOpacity: 0.22, interactive: false }} />}
+        {field.length === 2 && <Polyline positions={field.map(([lon, lat]) => [lat, lon])}
+          pathOptions={{ color: '#22c55e', interactive: false }} />}
 
         {/* Example location markers */}
         {EXAMPLE_LOCATIONS.map((loc) => (
@@ -90,15 +95,15 @@ export default function MapSelector({ selectedLocation, onLocationSelect }) {
             position={[loc.lat, loc.lon]}
             icon={EXAMPLE_ICON}
             eventHandlers={{
-              click: () => onLocationSelect({ lat: loc.lat, lon: loc.lon }),
+              click: () => !drawing && onLocationSelect({ lat: loc.lat, lon: loc.lon }),
             }}
           >
             <Popup className="map-popup">
               <div className="popup-content">
                 <strong>{loc.name}</strong>
-                <p>Avg Yield: <span className="popup-yield">{loc.avg} q/acre</span></p>
+                <p>Illustrative yield: <span className="popup-yield">{loc.avg} q/acre</span></p>
                 <button
-                  onClick={() => onLocationSelect({ lat: loc.lat, lon: loc.lon })}
+                  onClick={() => !drawing && onLocationSelect({ lat: loc.lat, lon: loc.lon })}
                   className="popup-select-btn"
                 >
                   Select this location
@@ -127,7 +132,7 @@ export default function MapSelector({ selectedLocation, onLocationSelect }) {
 
       {/* Map Overlay Hint */}
       <div className="map-hint">
-        <span>🖱️</span> Click anywhere to select your rice field
+        <span>🖱️</span> {drawing ? "Click around the field boundary" : "Click to select a location"}
       </div>
 
       {/* Coordinates display */}

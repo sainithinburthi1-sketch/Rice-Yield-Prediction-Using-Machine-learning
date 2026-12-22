@@ -85,7 +85,7 @@ export default function SoilPanel({ soil }) {
           <SoilBar label="Clay" value={soil.clay} max={70} unit="%" color="#a78bfa" />
           <SoilBar label="Sand" value={soil.sand} max={85} unit="%" color="#f59e0b" />
           <SoilBar label="Silt" value={soil.silt} max={60} unit="%" color="#06b6d4" />
-          <SoilBar label="Org. Carbon" value={soil.organic_carbon} max={5} unit="g/kg" color="#22c55e" />
+          <SoilBar label="Org. Carbon" value={soil.organic_carbon} max={5} unit="%" color="#22c55e" />
           <SoilBar label="pH" value={soil.ph} max={9} unit="" color="#f97316" />
           <SoilBar label="Bulk Density" value={soil.bulk_density} max={2} unit="g/cm³" color="#94a3b8" />
         </div>
