@@ -44,6 +44,27 @@ class CredentialParsing(unittest.TestCase):
         with self.assertRaises(json.JSONDecodeError):
             _decode_service_account("not JSON", "test-project")
 
+    def test_render_secret_file_takes_precedence(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from services.gee_service import _load_service_account_document
+        sample = {"type": "service_account", "project_id": "test-project", "client_email": "example@example.invalid",
+                  "private_key": "fake-test-only", "token_uri": "https://oauth2.googleapis.com/token"}
+        with tempfile.TemporaryDirectory() as tempdir:
+            key_file = Path(tempdir) / "service-account.json"
+            key_file.write_text(json.dumps(sample), encoding="utf-8-sig")
+            with patch("services.gee_service.RENDER_SERVICE_ACCOUNT_FILE", str(key_file)), patch.dict(
+                "os.environ", {"GEE_SERVICE_ACCOUNT_JSON": "bad pasted data", "GEE_PROJECT": "917739950984"}, clear=True
+            ):
+                self.assertEqual(_load_service_account_document(), (sample, "test-project"))
+
+    def test_explicit_file_missing_does_not_fall_back(self):
+        from services.gee_service import _load_service_account_document
+        with patch.dict("os.environ", {"GEE_SERVICE_ACCOUNT_KEY": "/missing/test-key.json"}, clear=True):
+            with self.assertRaises(FileNotFoundError):
+                _load_service_account_document()
+
 class PublicQuota(unittest.TestCase):
     def test_global_limit(self):
         _observed_calls.clear()

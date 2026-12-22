@@ -29,7 +29,7 @@ GEE_AUTH_STATUS = "not_initialized"
 
 def _decode_service_account(raw, project):
     """Validate the full key document; never echo its contents."""
-    info = json.loads(raw.strip())
+    info = json.loads(raw.strip().lstrip("\ufeff"))
     if not isinstance(info, dict) or info.get("type") != "service_account" or not all(
         isinstance(info.get(name), str) and info[name].strip()
         for name in ("project_id", "client_email", "private_key", "token_uri")
@@ -41,30 +41,37 @@ def _decode_service_account(raw, project):
     return info, info["project_id"] if not configured or configured.isdecimal() else configured
 
 
+# Render makes service-specific secret files available here at runtime.
+RENDER_SERVICE_ACCOUNT_FILE = "/etc/secrets/service-account.json"
+
+
+def _load_service_account_document():
+    """Read a private key from the configured file, Render secret file, or env."""
+    key_path = os.getenv("GEE_SERVICE_ACCOUNT_KEY")
+    if not key_path and os.path.isfile(RENDER_SERVICE_ACCOUNT_FILE):
+        key_path = RENDER_SERVICE_ACCOUNT_FILE
+    project = os.getenv("GEE_PROJECT")
+    if key_path:
+        # File precedence lets operators migrate away from invalid pasted JSON.
+        with open(key_path, encoding="utf-8-sig") as key_file:
+            return _decode_service_account(key_file.read(), project)
+    key_json = os.getenv("GEE_SERVICE_ACCOUNT_JSON")
+    return _decode_service_account(key_json, project) if key_json else (None, project)
+
+
 def initialize_gee() -> bool:
     """Initialize using a server-side secret, a key file or managed default credentials."""
     global GEE_AUTH_STATUS
     if not GEE_AVAILABLE:
         GEE_AUTH_STATUS = "earth_engine_library_unavailable"
         return False
-    project = os.getenv("GEE_PROJECT")
-    key_json = os.getenv("GEE_SERVICE_ACCOUNT_JSON")
-    key_path = os.getenv("GEE_SERVICE_ACCOUNT_KEY")
     try:
-        if key_json:
-            info, project = _decode_service_account(key_json, project)
+        info, project = _load_service_account_document()
+        if info:
             from google.oauth2 import service_account
             credentials = service_account.Credentials.from_service_account_info(
                 info, scopes=["https://www.googleapis.com/auth/earthengine",
-                                              "https://www.googleapis.com/auth/cloud-platform"])
-            ee.Initialize(credentials, project=project)
-        elif key_path:
-            if not os.path.isfile(key_path):
-                raise ValueError("Configured Earth Engine credential file not found")
-            from google.oauth2 import service_account
-            credentials = service_account.Credentials.from_service_account_file(
-                key_path, scopes=["https://www.googleapis.com/auth/earthengine",
-                                  "https://www.googleapis.com/auth/cloud-platform"])
+                              "https://www.googleapis.com/auth/cloud-platform"])
             ee.Initialize(credentials, project=project)
         else:
             ee.Initialize(project=project or None)
@@ -73,8 +80,14 @@ def initialize_gee() -> bool:
         logger.info("Google Earth Engine initialized successfully.")
         return True
     except Exception as exc:
-        GEE_AUTH_STATUS = ("invalid_service_account_json" if isinstance(exc, json.JSONDecodeError) else
-                           "authentication_failed")
+        if isinstance(exc, (json.JSONDecodeError, UnicodeError)):
+            GEE_AUTH_STATUS = "invalid_service_account_json"
+        elif isinstance(exc, OSError):
+            GEE_AUTH_STATUS = "credential_file_unreadable"
+        elif isinstance(exc, ValueError):
+            GEE_AUTH_STATUS = "invalid_service_account_document"
+        else:
+            GEE_AUTH_STATUS = "authentication_failed"
         # Avoid logging credential material or full upstream error messages.
         logger.warning("GEE initialization failed (%s). Observed mode unavailable.", type(exc).__name__)
         return False
