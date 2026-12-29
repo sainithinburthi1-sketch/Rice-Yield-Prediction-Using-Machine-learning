@@ -6,7 +6,7 @@ const read = name => fs.readFileSync(new URL('../docs/'+name,import.meta.url),'u
 const model=JSON.parse(read('model.json')),cases=JSON.parse(read('scenarios.json'));
 for(const [i,c] of cases.entries())test('Python/JS parity scenario '+i,()=>{assert.ok(Math.abs(infer(model,c.features)-c.expected)<0.001);const r=demoResult(model,c.features,'test');assert.equal(r.mode,'demo');assert.equal(r.data_sources.soil,'simulated');assert.ok(r.confidence_interval.low<=r.yield_quintals_per_acre);assert.ok(r.confidence_interval.high>=r.yield_quintals_per_acre);});
 test('missing feature rejected',()=>assert.throws(()=>infer(model,{})));
-test('regional CSV count',()=>assert.equal(read('telangana_district_yield.csv').trim().split(/\r?\n/).length-1,299));
+test('regional CSV count',()=>assert.equal(read('telangana_district_yield.csv').trim().split(/\r?\n/).length-1,622));
 
 import {estimate} from '../docs/measured.js';
 const measured=JSON.parse(read('harvest.json'));
@@ -33,7 +33,17 @@ test('Telangana only, separate seasons and measured history',()=>{
     assert.ok(!['Daman','Dadra And Nagar Haveli'].includes(district));
     data.set([state,district,season,year].join(' / '),Number(value));
   }
-  assert.equal(data.size,299);
+  assert.equal(data.size,622);
   for(const [name,[end,...values]] of Object.entries(JSON.parse(read('examples.json'))))
     values.forEach((v,i)=>assert.equal(v,data.get(name+' / '+(end-2+i))));
+});
+test('all 32 districts have both seasons with matching reference predictions',()=>{
+ const m=measured.district,rows=JSON.parse(read('examples.json'));
+ assert.equal(Object.keys(rows).length,64);
+ for(const season of ['Kharif','Rabi']){
+  const ref=m.seasonal[season];
+  assert.equal(estimate(m,ref.means,season).yieldKg,ref.base);
+  assert.equal(Object.keys(rows).filter(k=>k.endsWith(' / '+season)).length,32);
+ }
+ assert.throws(()=>estimate(m,m.means,'Summer'));
 });

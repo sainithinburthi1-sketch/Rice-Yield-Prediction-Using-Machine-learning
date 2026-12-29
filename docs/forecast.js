@@ -1,6 +1,6 @@
-import { estimate } from "./measured.js";
+import { estimate } from "./measured.js?tg=26";
 const el = (id) => document.getElementById(id);
-const key = "harvest-telangana-v1";
+const key = "harvest-telangana-v2";
 const fmt = (v) => Math.round(v).toLocaleString("en-IN");
 let models,
   examples,
@@ -8,7 +8,7 @@ let models,
 const mode = () => el("model").value;
 const names = () =>
   mode() === "district"
-    ? ["3 seasons ago", "2 seasons ago", "Last season"]
+    ? ["2022–23", "2023–24", "2024–25"]
     : ["Mean plant height"];
 function line(id, text) {
   const div = document.createElement("div");
@@ -33,7 +33,7 @@ function inputs() {
   el("district").hidden = !district;
   const row = district && examples[el("example").value];
   el("guide").textContent = district
-    ? (row ? "Historical example for " + (row[0] + 1) + ". " : "") +
+    ? (row ? "2025–26 forecast. " : "") +
       "Use three consecutive yields for the same district and season in kg/ha. Use only Telangana data, all Kharif or all Rabi. Years refer to season starts. District averages cannot predict an individual plot."
     : "Indian trials, not Telangana-specific. Experimental only. Measure average rice height " +
       mode() +
@@ -66,12 +66,14 @@ function inputs() {
     " kg/ha on " +
     v.test +
     " held-out observations (" +
-    (district ? "2019–20" : "2013–20") +
+    (district ? "2023–24 and 2024–25" : "2013–20") +
     "). With locations also held out, error was " +
     fmt(v.geoMAE) +
     " kg/ha. " +
     (district
-      ? "Reusing last year’s yield gave " + fmt(v.lastMAE) + " kg/ha error. Test R² was −0.444. The model explains district differences poorly."
+      ? "Reusing last year’s yield gave " +
+        fmt(v.lastMAE) +
+        " kg/ha error. The prior model averaged 275 kg/ha error. Rolling R² was 0.506. These are retrospective comparisons."
       : "Trials are small and may not represent your farm.") +
     " The displayed range covered " +
     (v.coverage * 100).toFixed(1) +
@@ -80,11 +82,12 @@ function inputs() {
 function calculate(save) {
   const m = models[mode()],
     values = names().map((_, i) => el("v" + i).valueAsNumber);
-  const result = estimate(m, values);
+  const result = estimate(m, values, el("season").value);
   const place = mode() === "district" && el("example").value;
   const title = place
-    ? place + " · " + (examples[place][0] + 1)
-    : el("model").selectedOptions[0].text;
+    ? place + " · 2025–26 forecast"
+    : el("model").selectedOptions[0].text +
+      (mode() === "district" ? " · " + el("season").value : "");
   el("scope").textContent = title;
   el("amount").textContent = fmt(result.yieldKg) + " kg/ha";
   el("range").textContent =
@@ -96,7 +99,10 @@ function calculate(save) {
     " kg/ha";
   el("effects").replaceChildren();
   line("effects", "Linear SHAP · contributions in kg/ha");
-  line("effects", "Training average " + fmt(m.base));
+  line(
+    "effects",
+    "Reference yield " + fmt(m.seasonal?.[el("season").value]?.base ?? m.base),
+  );
   result.effects.forEach((v, i) =>
     line("effects", names()[i] + "  " + (v > 0 ? "+" : "") + fmt(v)),
   );
@@ -139,10 +145,6 @@ el("fields").oninput = () => {
   reset();
   if (el("example").value) {
     el("example").value = "";
-    el("guide").textContent = el("guide").textContent.replace(
-      /^Historical example for \d+. /,
-      "",
-    );
   }
 };
 async function load(file) {
@@ -156,11 +158,21 @@ async function load(file) {
 }
 try {
   [models, examples] = await Promise.all(
-    ["harvest.json?tg=1", "examples.json?tg=1"].map(load),
+    ["harvest.json?tg=26", "examples.json?tg=26"].map(load),
   );
-  for (const name of Object.keys(examples))
-    el("example").add(new Option(name, name));
-  el("example").value = "Telangana / Karimnagar / Kharif";
+  function updateSeason() {
+    const district = el("example").value.split(" / ")[1] || "Karimnagar";
+    el("example").length = 1;
+    for (const name of Object.keys(examples)) {
+      if (name.endsWith(" / " + el("season").value))
+        el("example").add(new Option(name, name));
+    }
+    el("example").value =
+      "Telangana / " + district + " / " + el("season").value;
+    inputs();
+  }
+  el("season").onchange = updateSeason;
+  updateSeason();
   el("model").onchange = el("example").onchange = inputs;
   try {
     const rows = JSON.parse(localStorage.getItem(key));

@@ -2,7 +2,9 @@
 
 ## Telangana measured district yields
 
-See [source, limitations and splits](../../HARVEST.md). Use `python -m models.prepare_regional_data /path/to/archive.zip` from backend to regenerate telangana_district_yield.csv and its public copy. The CSV uses the start year of the agricultural season. Run `python -m models.train_regional_model` to regenerate coefficients and the benchmark.
+Derived from DES via UPAg and [India Data Portal](https://ckandev.indiadataportal.com/dataset/area-production-yield-apy) under [ODC-BY](https://opendatacommons.org/licenses/by/1-0/). Latest reported year in this snapshot is 2024–25.
+
+See [source, limitations and splits](../../HARVEST.md). Use `python -m models.prepare_regional_data /path/to/upag.csv` from backend to regenerate telangana_district_yield.csv and its public copy. The CSV uses the start year of the agricultural season. Run `python -m models.train_regional_model` to regenerate coefficients and the benchmark.
 
 ## Real field harvest training
 

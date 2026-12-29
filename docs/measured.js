@@ -1,4 +1,9 @@
-export function estimate(model, values) {
+export function estimate(model, values, season = "Kharif") {
+  if (model.seasonal) {
+    if (!["Kharif", "Rabi"].includes(season))
+      throw Error("Select Kharif or Rabi");
+    model = { ...model, ...model.seasonal[season] };
+  }
   if (
     values.length !== model.weights.length ||
     values.some(

@@ -114,5 +114,5 @@ class ApiTests(unittest.TestCase):
             self.assertEqual(self.client.get("/health").status_code,503)
 
     def test_public_benchmark(self):
-        self.assertEqual(self.client.get("/research/benchmark").json()["records"],299)
+        self.assertEqual(self.client.get("/research/benchmark").json()["records"],622)
         self.assertEqual(self.client.get("/research/benchmark").json()["state"],"Telangana")

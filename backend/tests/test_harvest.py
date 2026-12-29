@@ -54,3 +54,32 @@ class PaddyTests(unittest.TestCase):
         self.assertEqual(paddy_signal(series, None), "insufficient evidence")
         self.assertEqual(paddy_signal(series, 1), "inconclusive")
         self.assertEqual(paddy_signal(series, 4), "compatible with flooded paddy")
+
+
+class TelanganaTests(unittest.TestCase):
+    def test_past_only(self):
+        from models.train_regional_model import read, fit_model
+
+        data = read()
+        before = fit_model(data, 2024)
+        for series in data.values():
+            series[2024] = 9999
+        self.assertEqual(before, fit_model(data, 2024))
+
+    def test_season_reference(self):
+        client = TestClient(app)
+        for season, params in MODELS["district"]["seasonal"].items():
+            reply = client.post(
+                "/harvest",
+                json=dict(model="district", season=season, inputs=params["means"]),
+            ).json()
+            self.assertEqual(reply["season"], season)
+            self.assertAlmostEqual(reply["yield_kg_ha"], params["base"])
+            self.assertEqual(reply["forecast_year"], "2025-26")
+        self.assertEqual(
+            client.post(
+                "/harvest",
+                json=dict(model="district", season="Summer", inputs=[3000] * 3),
+            ).status_code,
+            422,
+        )

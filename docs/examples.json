@@ -1,224 +1,386 @@
 {
   "Telangana / Adilabad / Kharif": [
-    2019,
-    2399.281,
-    3174.026,
-    3633.858
+    2024,
+    3498.0,
+    3630.0,
+    3640.0
   ],
-  "Telangana / Bhadradri / Kharif": [
-    2019,
-    3082.545,
-    3285.0,
-    3666.994
+  "Telangana / Adilabad / Rabi": [
+    2024,
+    3447.0,
+    3567.0,
+    3613.0
+  ],
+  "Telangana / Bhadradri Kothagudem / Kharif": [
+    2024,
+    3470.0,
+    3327.0,
+    3581.0
+  ],
+  "Telangana / Bhadradri Kothagudem / Rabi": [
+    2024,
+    3573.0,
+    3442.0,
+    3133.0
+  ],
+  "Telangana / Hanumakonda / Kharif": [
+    2024,
+    3587.0,
+    3943.0,
+    3515.0
+  ],
+  "Telangana / Hanumakonda / Rabi": [
+    2024,
+    3864.0,
+    3667.0,
+    3223.0
+  ],
+  "Telangana / Jagitial / Kharif": [
+    2024,
+    3611.0,
+    3816.0,
+    3723.0
   ],
   "Telangana / Jagitial / Rabi": [
-    2019,
-    3500.01,
-    3780.003,
-    3818.998
+    2024,
+    3616.0,
+    3824.0,
+    3881.0
   ],
   "Telangana / Jangoan / Kharif": [
-    2019,
-    2510.993,
-    3102.017,
-    3196.998
+    2024,
+    2903.0,
+    2466.0,
+    2848.0
   ],
   "Telangana / Jangoan / Rabi": [
-    2019,
-    3528.986,
-    2798.987,
-    3545.995
+    2024,
+    2161.0,
+    2654.0,
+    2754.0
   ],
-  "Telangana / Jayashankar / Kharif": [
-    2019,
-    2472.586,
-    3645.988,
-    3208.013
+  "Telangana / Jayashankar Bhupalapally / Kharif": [
+    2024,
+    3253.0,
+    3455.0,
+    3220.0
   ],
-  "Telangana / Jayashankar / Rabi": [
-    2019,
-    3496.989,
-    3323.978,
-    3589.997
+  "Telangana / Jayashankar Bhupalapally / Rabi": [
+    2024,
+    3093.0,
+    3676.0,
+    3270.0
   ],
-  "Telangana / Jogulamba / Kharif": [
-    2019,
-    2276.461,
-    2567.0,
-    3183.995
+  "Telangana / Jogulamba Gadwal / Kharif": [
+    2024,
+    3400.0,
+    3002.0,
+    3180.0
   ],
-  "Telangana / Jogulamba / Rabi": [
-    2019,
-    2544.011,
-    2811.056,
-    3170.017
+  "Telangana / Jogulamba Gadwal / Rabi": [
+    2024,
+    3175.0,
+    2694.0,
+    2982.0
+  ],
+  "Telangana / Kamareddy / Kharif": [
+    2024,
+    4290.0,
+    4430.0,
+    4635.0
   ],
   "Telangana / Kamareddy / Rabi": [
-    2019,
-    3801.993,
-    3756.002,
-    4151.001
+    2024,
+    3549.0,
+    4231.0,
+    4076.0
   ],
   "Telangana / Karimnagar / Kharif": [
-    2019,
-    2908.007,
-    3790.998,
-    3364.998
+    2024,
+    3259.0,
+    3746.0,
+    3573.0
+  ],
+  "Telangana / Karimnagar / Rabi": [
+    2024,
+    3155.0,
+    3858.0,
+    3917.0
   ],
   "Telangana / Khammam / Kharif": [
-    2019,
-    2730.136,
-    3585.999,
-    3636.004
+    2024,
+    3508.0,
+    3333.0,
+    3439.0
   ],
   "Telangana / Khammam / Rabi": [
-    2019,
-    3772.99,
-    3117.012,
-    3883.997
+    2024,
+    3442.0,
+    2986.0,
+    3699.0
   ],
-  "Telangana / Komaram Bheem Asifabad / Rabi": [
-    2019,
-    2721.167,
-    2347.095,
-    2997.016
+  "Telangana / Kumuram Bheem Asifabad / Kharif": [
+    2024,
+    2796.0,
+    3036.0,
+    3099.0
+  ],
+  "Telangana / Kumuram Bheem Asifabad / Rabi": [
+    2024,
+    2942.0,
+    3135.0,
+    3021.0
   ],
   "Telangana / Mahabubabad / Kharif": [
-    2019,
-    2358.951,
-    3125.998,
-    3360.998
+    2024,
+    3378.0,
+    3213.0,
+    3170.0
   ],
   "Telangana / Mahabubabad / Rabi": [
-    2019,
-    3295.018,
-    3495.022,
-    3372.004
+    2024,
+    2924.0,
+    3249.0,
+    3263.0
   ],
-  "Telangana / Mahbubnagar / Rabi": [
-    2019,
-    2953.984,
-    2592.046,
-    3312.993
+  "Telangana / Mahabubnagar / Kharif": [
+    2024,
+    3367.0,
+    3889.0,
+    3858.0
+  ],
+  "Telangana / Mahabubnagar / Rabi": [
+    2024,
+    3527.0,
+    2863.0,
+    3330.0
+  ],
+  "Telangana / Mancherial / Kharif": [
+    2024,
+    3047.0,
+    3511.0,
+    3189.0
+  ],
+  "Telangana / Mancherial / Rabi": [
+    2024,
+    3259.0,
+    3141.0,
+    3278.0
+  ],
+  "Telangana / Medak / Kharif": [
+    2024,
+    3649.0,
+    3799.0,
+    3749.0
   ],
   "Telangana / Medak / Rabi": [
-    2019,
-    3442.0,
-    3217.995,
-    3741.003
+    2024,
+    3326.0,
+    3529.0,
+    3300.0
+  ],
+  "Telangana / Medchal Malkajgiri / Kharif": [
+    2024,
+    3997.0,
+    3849.0,
+    3740.0
+  ],
+  "Telangana / Medchal Malkajgiri / Rabi": [
+    2024,
+    3608.0,
+    3567.0,
+    3880.0
+  ],
+  "Telangana / Mulugu / Kharif": [
+    2024,
+    3019.0,
+    2761.0,
+    2888.0
+  ],
+  "Telangana / Mulugu / Rabi": [
+    2024,
+    3376.0,
+    2972.0,
+    3040.0
+  ],
+  "Telangana / Nagarkurnool / Kharif": [
+    2024,
+    3302.0,
+    3440.0,
+    3330.0
   ],
   "Telangana / Nagarkurnool / Rabi": [
-    2019,
-    3170.977,
-    2659.029,
-    3458.992
+    2024,
+    3483.0,
+    3178.0,
+    3897.0
   ],
   "Telangana / Nalgonda / Kharif": [
-    2019,
-    2679.003,
-    3106.996,
-    3448.997
+    2024,
+    3352.0,
+    3708.0,
+    3544.0
   ],
   "Telangana / Nalgonda / Rabi": [
-    2019,
-    3165.997,
-    3291.005,
-    3440.999
+    2024,
+    3719.0,
+    3438.0,
+    3481.0
+  ],
+  "Telangana / Narayanpet / Kharif": [
+    2024,
+    3349.0,
+    3474.0,
+    3595.0
+  ],
+  "Telangana / Narayanpet / Rabi": [
+    2024,
+    3357.0,
+    2932.0,
+    3436.0
   ],
   "Telangana / Nirmal / Kharif": [
-    2019,
-    2383.006,
-    3237.988,
-    3649.002
+    2024,
+    3240.0,
+    3319.0,
+    3382.0
   ],
   "Telangana / Nirmal / Rabi": [
-    2019,
-    3734.018,
-    3448.975,
-    3871.006
+    2024,
+    3412.0,
+    3322.0,
+    3667.0
   ],
-  "Telangana / Rajanna / Rabi": [
-    2019,
-    3234.007,
-    3523.997,
-    3950.003
+  "Telangana / Nizamabad / Kharif": [
+    2024,
+    3995.0,
+    4153.0,
+    4286.0
   ],
-  "Telangana / Rangareddi / Kharif": [
-    2019,
-    2485.969,
-    3090.983,
-    3300.014
+  "Telangana / Nizamabad / Rabi": [
+    2024,
+    3890.0,
+    4291.0,
+    4338.0
+  ],
+  "Telangana / Peddapalli / Kharif": [
+    2024,
+    3481.0,
+    3729.0,
+    3459.0
+  ],
+  "Telangana / Peddapalli / Rabi": [
+    2024,
+    3850.0,
+    4124.0,
+    4087.0
+  ],
+  "Telangana / Rajanna Sircilla / Kharif": [
+    2024,
+    3569.0,
+    4322.0,
+    4104.0
+  ],
+  "Telangana / Rajanna Sircilla / Rabi": [
+    2024,
+    3687.0,
+    4313.0,
+    3749.0
+  ],
+  "Telangana / Ranga Reddy / Kharif": [
+    2024,
+    3559.0,
+    3622.0,
+    3326.0
+  ],
+  "Telangana / Ranga Reddy / Rabi": [
+    2024,
+    3693.0,
+    3495.0,
+    3439.0
   ],
   "Telangana / Sangareddy / Kharif": [
-    2019,
-    3165.114,
-    3030.014,
-    3884.015
+    2024,
+    4120.0,
+    4037.0,
+    4268.0
+  ],
+  "Telangana / Sangareddy / Rabi": [
+    2024,
+    3412.0,
+    3477.0,
+    3781.0
   ],
   "Telangana / Siddipet / Kharif": [
-    2019,
-    3280.997,
-    3301.991,
-    3740.995
+    2024,
+    3416.0,
+    3563.0,
+    3880.0
   ],
   "Telangana / Siddipet / Rabi": [
-    2019,
-    3744.0,
-    2390.017,
-    3795.003
+    2024,
+    3036.0,
+    3575.0,
+    3802.0
   ],
   "Telangana / Suryapet / Kharif": [
-    2019,
-    3422.998,
-    3313.0,
-    3531.997
+    2024,
+    3529.0,
+    3525.0,
+    3604.0
   ],
   "Telangana / Suryapet / Rabi": [
-    2019,
-    3741.002,
-    3603.005,
-    3627.999
+    2024,
+    3541.0,
+    3386.0,
+    3503.0
   ],
   "Telangana / Vikarabad / Kharif": [
-    2019,
-    2475.975,
-    2957.97,
-    3186.981
+    2024,
+    3262.0,
+    2820.0,
+    3077.0
   ],
   "Telangana / Vikarabad / Rabi": [
-    2019,
-    3302.039,
-    2844.974,
-    3551.981
+    2024,
+    3217.0,
+    2986.0,
+    3277.0
+  ],
+  "Telangana / Wanaparthy / Kharif": [
+    2024,
+    3695.0,
+    3762.0,
+    3564.0
   ],
   "Telangana / Wanaparthy / Rabi": [
-    2019,
-    2817.007,
-    2818.006,
-    3321.001
+    2024,
+    3315.0,
+    3384.0,
+    3344.0
   ],
   "Telangana / Warangal / Kharif": [
-    2019,
-    2475.995,
-    3342.996,
-    3432.002
+    2024,
+    3280.0,
+    3520.0,
+    3502.0
   ],
   "Telangana / Warangal / Rabi": [
-    2019,
-    3233.983,
-    3447.982,
-    3781.993
+    2024,
+    3536.0,
+    3557.0,
+    3455.0
   ],
-  "Telangana / Yadadri / Kharif": [
-    2019,
-    3309.998,
-    3379.0,
-    3758.005
+  "Telangana / Yadadri Bhuvanagiri / Kharif": [
+    2024,
+    3448.0,
+    3586.0,
+    3686.0
   ],
-  "Telangana / Yadadri / Rabi": [
-    2019,
-    3620.995,
-    3525.992,
-    3552.002
+  "Telangana / Yadadri Bhuvanagiri / Rabi": [
+    2024,
+    3508.0,
+    3465.0,
+    3693.0
   ]
 }

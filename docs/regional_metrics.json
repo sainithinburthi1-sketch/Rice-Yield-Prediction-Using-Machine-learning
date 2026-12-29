@@ -1,37 +1,149 @@
 {
   "state": "Telangana",
-  "records": 299,
-  "districts": 34,
+  "records": 622,
+  "districts": 32,
   "seasons": [
     "Kharif",
     "Rabi"
   ],
-  "years": "2013-14 to 2019-20",
-  "test_year": "2019-20",
+  "years": "2013-14 to 2024-25",
+  "test_year": "2023-24 and 2024-25",
   "test_metrics": {
-    "mae_kg_ha": 386.63,
-    "rmse_kg_ha": 494.23,
-    "r2": -0.4437
+    "mae_kg_ha": 220.76,
+    "rmse_kg_ha": 284.22,
+    "r2": 0.5059
   },
   "last_year": {
-    "mae_kg_ha": 438.12,
-    "rmse_kg_ha": 528.85,
-    "r2": -0.6531
+    "mae_kg_ha": 236.84,
+    "rmse_kg_ha": 297.07,
+    "r2": 0.4602
   },
   "validation": {
-    "n": 106,
-    "fit": 34,
-    "cal": 17,
-    "test": 55,
-    "mae": 386.63,
-    "meanMAE": 419.09,
-    "geoMAE": 365.48,
-    "coverage": 0.873,
-    "lastMAE": 438.12,
-    "XGBRegressor": 458.62,
-    "LGBMRegressor": 419.09,
-    "CatBoostRegressor": 429.95,
-    "series": 55,
-    "districts": 28
-  }
+    "n": 430,
+    "fit": 174,
+    "cal": 128,
+    "test": 128,
+    "mae": 220.76,
+    "geoMAE": 221.52,
+    "lastMAE": 236.84,
+    "previousMAE": 274.85,
+    "coverage": 0.9297
+  },
+  "rolling": {
+    "n": 128,
+    "updated": {
+      "mae_kg_ha": 220.76,
+      "rmse_kg_ha": 284.22,
+      "r2": 0.5059
+    },
+    "last_year": {
+      "mae_kg_ha": 236.84,
+      "rmse_kg_ha": 297.07,
+      "r2": 0.4602
+    },
+    "previous_model": {
+      "mae_kg_ha": 274.85,
+      "rmse_kg_ha": 357.11,
+      "r2": 0.22
+    },
+    "geographic": {
+      "mae_kg_ha": 221.52,
+      "rmse_kg_ha": 285.66,
+      "r2": 0.5009
+    },
+    "three_year_average": {
+      "mae_kg_ha": 247.97,
+      "rmse_kg_ha": 315.77,
+      "r2": 0.3901
+    }
+  },
+  "within_previous_bounds": {
+    "n": 104,
+    "updated": {
+      "mae_kg_ha": 193.77,
+      "rmse_kg_ha": 254.55,
+      "r2": 0.4061
+    },
+    "last_year": {
+      "mae_kg_ha": 223.54,
+      "rmse_kg_ha": 281.45,
+      "r2": 0.2739
+    },
+    "previous_model": {
+      "mae_kg_ha": 254.71,
+      "rmse_kg_ha": 322.34,
+      "r2": 0.0476
+    },
+    "geographic": {
+      "mae_kg_ha": 193.49,
+      "rmse_kg_ha": 254.08,
+      "r2": 0.4082
+    },
+    "three_year_average": {
+      "mae_kg_ha": 238.97,
+      "rmse_kg_ha": 310.87,
+      "r2": 0.1142
+    }
+  },
+  "by_start_year": {
+    "2023": {
+      "n": 64,
+      "updated": {
+        "mae_kg_ha": 265.21,
+        "rmse_kg_ha": 332.01,
+        "r2": 0.4032
+      },
+      "last_year": {
+        "mae_kg_ha": 271.69,
+        "rmse_kg_ha": 330.81,
+        "r2": 0.4075
+      },
+      "previous_model": {
+        "mae_kg_ha": 373.68,
+        "rmse_kg_ha": 447.37,
+        "r2": -0.0836
+      },
+      "geographic": {
+        "mae_kg_ha": 264.45,
+        "rmse_kg_ha": 332.11,
+        "r2": 0.4028
+      },
+      "three_year_average": {
+        "mae_kg_ha": 312.17,
+        "rmse_kg_ha": 379.18,
+        "r2": 0.2215
+      }
+    },
+    "2024": {
+      "n": 64,
+      "updated": {
+        "mae_kg_ha": 176.32,
+        "rmse_kg_ha": 226.55,
+        "r2": 0.6373
+      },
+      "last_year": {
+        "mae_kg_ha": 201.98,
+        "rmse_kg_ha": 258.97,
+        "r2": 0.5261
+      },
+      "previous_model": {
+        "mae_kg_ha": 176.01,
+        "rmse_kg_ha": 234.34,
+        "r2": 0.612
+      },
+      "geographic": {
+        "mae_kg_ha": 178.58,
+        "rmse_kg_ha": 230.01,
+        "r2": 0.6262
+      },
+      "three_year_average": {
+        "mae_kg_ha": 183.78,
+        "rmse_kg_ha": 235.9,
+        "r2": 0.6068
+      }
+    }
+  },
+  "forecast": "2025-26",
+  "source": "DES via UPAg / India Data Portal",
+  "production_fit": 430
 }

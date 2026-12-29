@@ -13,10 +13,11 @@ router = APIRouter()
 class Harvest(BaseModel):
     model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
     model: Literal["district", "30", "60", "90"]
+    season: Literal["Kharif", "Rabi"] = "Kharif"
     inputs: list[float] = Field(
         min_length=1,
         max_length=3,
-        description="Last three Telangana yields from consecutive years in the same season oldest first (kg/ha), or one trial height (cm)",
+        description="2022-23 through 2024-25 Telangana yields from consecutive years in the same season oldest first (kg/ha), or one trial height (cm)",
     )
 
 
@@ -27,13 +28,17 @@ def harvest(request: Harvest):
         not lo <= x <= hi for x, lo, hi in zip(request.inputs, m["low"], m["high"])
     ):
         raise HTTPException(422, "Wrong number of inputs or outside training range")
+    if request.model == "district":
+        m = {**m, **m["seasonal"][request.season]}
     effects = [
         (x - mu) * w for x, mu, w in zip(request.inputs, m["means"], m["weights"])
     ]
     estimate = m["base"] + sum(effects)
     return dict(
         model=request.model,
-        region=m.get("state","Indian rice trials"),
+        season=request.season if request.model == "district" else None,
+        forecast_year="2025-26" if request.model == "district" else None,
+        region=m.get("state", "Indian rice trials"),
         training_source="reported_district"
         if request.model == "district"
         else "experimental_grain_yield",

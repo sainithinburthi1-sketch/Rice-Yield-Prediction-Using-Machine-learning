@@ -2,7 +2,7 @@
 
 [Open the live portal](https://sainithinburthi1-sketch.github.io/Rice-Yield-Prediction-Using-Machine-learning/) · [Data, metrics, limitations and retraining](HARVEST.md)
 
-The default district model uses only Telangana Kharif and Rabi harvests. [Download the 299 records](backend/data/telangana_district_yield.csv). The plant-height models use separate Indian trials. The satellite lab remains experimental.
+The default district model uses only Telangana Kharif and Rabi harvests. [Download the 622 records](backend/data/telangana_district_yield.csv). The plant-height models use separate Indian trials. The satellite lab remains experimental.
 
 ## Satellite lab and Telangana research
 
@@ -109,7 +109,9 @@ SoilGrids and Open-Meteo availability is external to this project.
 
 ## Telangana district evaluation
 
-From backend run `python -m models.train_regional_model` to train from the checked-in CSV. Add `--compare` with the optional packages in [HARVEST.md](HARVEST.md) to compare boosted trees. On 55 observations in 2019–20, Ridge MAE was 386.63 kg/ha versus 438.12 for the previous year. R² was −0.4437, so use the model for research only.
+The district model covers 32 Telangana districts for both Kharif and Rabi. Observations end in 2024–25. The 2025–26 values are backdated forecasts. The statewide advance estimate is displayed separately. [Source attribution and validation](HARVEST.md).
+
+Run `python -m models.train_regional_model` from backend. On 128 rolling comparisons for 2023–24 and 2024–25, mean absolute error fell from 274.85 to 220.76 kg/ha. The improvement was concentrated in 2023–24. R² across both years was 0.5059. Use only for research.
 
 ## Field model: real-data training workflow
 

@@ -8,20 +8,24 @@ The homepage and POST /harvest use frozen Ridge models. No generated yield enter
 
 ### District forecast
 
-[India Agriculture Crop Production](https://www.kaggle.com/datasets/pyatakov/india-agriculture-crop-production) is a third-party compilation of Indian crop statistics. [Official APY catalog](https://data.gov.in/catalog/district-wise-season-wise-crop-production-statistics-0). The compilation has not been independently audited. Use Telangana rice only, Kharif and Rabi separately, 2013–14 through 2019–20. Exclude Daman and Dadra and Nagar Haveli rows mislabeled Telangana. Require 100+ hectares and positive yields up to 12,000 kg/ha. Divide tonnes by hectares and multiply by 1,000. Retain historical names as recorded. The 299 records have 34 distinct district labels, which do not necessarily represent current boundaries. Reorganization can change yields even when a name is unchanged.
+The district dataset derives from the Directorate of Economics & Statistics, Ministry of Agriculture & Farmers Welfare, Government of India, through UPAg and [India Data Portal](https://ckandev.indiadataportal.com/dataset/area-production-yield-apy). [Source CSV](https://ckandev.indiadataportal.com/dataset/f2bbc28c-6c7c-462b-9064-ea4c4213d466/resource/6f70d961-3a4f-4caa-b08f-f72f708791e1/download/cropwise-area-production-yield-upag.csv) under [ODC Attribution](https://opendatacommons.org/licenses/by/1-0/). The portal lists the resource revision as 12 October 2026. The extraction script pins its SHA-256, selects Telangana rice, checks for duplicate keys and verifies reported kg/ha against tonnes and hectares. Small-area observations are retained and may be noisy. The dataset includes 622 district-season observations from 2013–14 to 2024–25. Coverage grows from 9 to 32 districts. Boundary changes may affect comparability.
 
-Use three prior consecutive years of the same district and season. Only 106 complete windows across 28 district labels qualify. Fit on 34 windows with target years 2016–17 and 2017–18, calibrate on 17 in 2018–19, and evaluate on 55 in 2019–20. Both seasons of a district stay together for geographic validation. The 37 presets use 2017–19 start years within training bounds to illustrate a 2020–21 forecast. No recent yields are implied.
+**Through 2026.** No verified 2025–26 district yields were available in the snapshot. The [Telangana Socio Economic Outlook 2026](https://www.telangana.gov.in/wp-content/uploads/2026/08/Socio-Economic-Outlook-2026.pdf#page=83), figures 5.9 and 5.10, gives a second advance estimate of 187.19 lakh tonnes of rice on 132.01 lakh acres of paddy. The implied statewide rice yield is roughly 3,504 kg/ha. This contextual ratio is excluded from training. The site reconstructs 2025–26 forecasts using 2022–23 to 2024–25 yields. It makes no claim of observing the 2025–26 outcome.
 
-| Method | Test MAE kg/ha |
-|---|---:|
-| Training mean | 419.09 |
-| Previous year | 438.12 |
-| Ridge (served) | 386.63 |
-| XGBoost | 458.62 |
-| LightGBM | 419.09 |
-| CatBoost | 429.95 |
+### District validation
 
-Ridge test R² is −0.4437. It improves on the previous year but performs poorly relative to the held-out mean. Small samples and changing district boundaries limit generalization. Linear SHAP contributions equal each coefficient times the difference from the training mean. They are associations only.
+For each season and year, center district yields on the median across reporting districts. Fit a standardized Ridge regression on the previous three deviations to predict the next deviation. Add a level halfway between the median of past targets and the average of the last two seasonal medians. The exported reference and linear contributions reconstruct the estimate for each season. No target-year area, production or median enters inference.
+
+Rebuild at each year boundary with prior records only. The first 174 windows precede 2021–22. Use 128 rolling predictions in 2021–22 and 2022–23 to set a 90th percentile error radius. Evaluate on 128 later predictions, then refit on all 430 complete windows through 2024–25. These are retrospective comparisons. Candidate designs were examined on this history, so future validation on new seasons is needed. Publication delays and revisions are not simulated.
+
+| Rolling MAE in kg/ha | 2023–24 | 2024–25 | Combined |
+|---|---:|---:|---:|
+| Previous model v3.1 | 373.68 | 176.01 | 274.85 |
+| Season-adjusted Ridge | 265.21 | 176.32 | 220.76 |
+| Last year | 271.69 | 201.98 | 236.84 |
+| Three-year average | 312.17 | 183.78 | 247.97 |
+
+The previous equation is frozen in backend/data/district_v31.json. The all-row comparison extrapolates it beyond its old interface bounds on 24 rows. On the 104 rows accepted by both interfaces MAE fell from 254.71 to 193.77 kg/ha. Overall R² rose from 0.2200 to 0.5059. The previous equation was slightly better by MAE in 2024–25 alone. See [full comparisons](backend/data/regional_metrics.json). Geographic validation excludes entire districts from training and median calculation, while still requiring three historical inputs for the forecast district.
 
 ### Rice trials
 
@@ -37,25 +41,25 @@ Fit before 2008, calibrate 2008–12, test 2013–20. Each row below represents 
 | 60 | 138 / 52 / 79 | 1176.72 | 1324.73 | 1156.81 |
 | 90 | 140 / 44 / 73 | 1472.97 | 1785.96 | 1472.35 |
 
-Geographic evaluation refits across five folds grouped by site code or state/district, retaining the temporal cutoffs. District geographic MAE was 365.48 kg/ha. Site holdouts do not control for all geographic overlap. Trial test coverage was 100% for very broad ranges, district coverage was 87.3%. Coverage is not prediction accuracy. Trial performance is weak, especially at day 30. Inputs beyond the training range are rejected. Validation errors above include all held-out rows, even those beyond the interactive bounds.
+Geographic evaluation refits across five folds grouped by site code or state/district, retaining the temporal cutoffs. District geographic MAE was 221.52 kg/ha. Site holdouts do not control for all geographic overlap. Trial test coverage was 100% for very broad ranges, district coverage was 93.0%. Coverage is not prediction accuracy. Trial performance is weak, especially at day 30. Inputs beyond the training range are rejected. Validation errors above include all held-out rows, even those beyond the interactive bounds.
 
 ## Reproduce
 
-Download the Kaggle ZIP without extracting it. The trainer checks the CSV hash. Use Python 3.12 from the repository root.
+To rebuild only the district model from the bundled data, run `python -m models.train_regional_model` in backend. For a full rebuild, download the UPAg CSV linked above. The trainer checks the CSV hash. Use Python 3.12 from the repository root.
 
 ```bash
 git clone https://github.com/KNR8070/Indian_Rice_cropdata-.git trials
 git -C trials checkout de1920f2c437e94245b406b986f78f8b2a324146
-pip install -r backend/requirements.txt openpyxl==3.1.5 xgboost-cpu==3.5.0 lightgbm==4.7.0 catboost==1.2.10
+pip install -r backend/requirements.txt openpyxl==3.1.5
 cd backend
-python -m models.harvest /path/to/archive.zip ../trials
+python -m models.harvest /path/to/upag.csv ../trials
 cd ..
 node --test portal_tests/test.mjs
 cd backend
 python -m unittest discover -s tests
 ```
 
-The trainer exports coefficients, bounds and metrics into backend/data and docs. No raw experimental workbooks are published. Send JSON such as `{"model":"district","inputs":[2908,3791,3365]}` or `{"model":"60","inputs":[55]}` to POST /harvest. No login, farm identity or external provider is needed. The browser calculates locally and stores up to 30 results, including notes, on the device. Clear history on shared computers.
+The trainer exports coefficients, bounds and metrics into backend/data and docs. No raw experimental workbooks are published. Send JSON such as `{"model":"district","season":"Rabi","inputs":[3400,3650,3550]}` or `{"model":"60","inputs":[55]}` to POST /harvest. District season defaults to Kharif for older clients. No login, farm identity or external provider is needed. The browser calculates locally and stores up to 30 results, including notes, on the device. Clear history on shared computers.
 
 ## Separate satellite lab
 

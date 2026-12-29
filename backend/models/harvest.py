@@ -149,7 +149,7 @@ if __name__ == "__main__":
     from models.train_regional_model import regional
 
     prepare(sys.argv[1])
-    out = {"district": regional(True)}
+    out = {"district": regional()}
     records = list(trials(sys.argv[2]))
     for day in (30, 60, 90):
         rows = sorted(set(r for t, r in records if t == day))

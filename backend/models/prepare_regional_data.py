@@ -1,51 +1,56 @@
-"""Extract Telangana rice yields from the pinned India Agriculture Crop Production archive."""
+"""Extract the attributed UPAg snapshot from India Data Portal, without filling any gaps."""
 
-from pathlib import Path
 import csv, hashlib, sys
-from zipfile import ZipFile
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FILE = "telangana_district_yield.csv"
+HASH = "1318e848ef00bfb7e268930145a779054b8b4b5ea2f9bb2765c538fd5152cf6c"
 
 
-def prepare(archive):
-    with ZipFile(archive) as z:
-        raw = z.read("India Agriculture Crop Production.csv")
-    if (
-        hashlib.sha256(raw).hexdigest()
-        != "437dc5892007c29b29aacea843729e53c8e84904a8ada7116e83ec92a83e4e11"
-    ):
-        raise ValueError("Unexpected source version")
+def prepare(path):
+    content = Path(path).read_bytes()
+    if hashlib.sha256(content).hexdigest() != HASH:
+        raise ValueError(
+            "Source changed. Review coverage, units and splits before updating."
+        )
     records = {}
-    for r in csv.DictReader(raw.decode().splitlines()):
+    for r in csv.DictReader(content.decode("utf-8-sig").splitlines()):
+        if r["state_name"] != "Telangana" or r["crop_name"] != "Rice":
+            continue
+        year = int(r["year"][:4])
+        key = (r["district_name"], r["season"], year)
+        area, prod, target = map(float, [r["area"], r["production"], r["yield"]])
         if (
-            r["State"] != "Telangana"
-            or r["Crop"] != "Rice"
-            or r["Season"] not in ("Kharif", "Rabi")
+            r["state_code"] != "36"
+            or r["season"] not in ("Kharif", "Rabi")
+            or key in records
+            or not 2013 <= year <= 2024
+            or not 0 < target <= 12000
+            or not area > 0
+            or not abs(target - prod * 1000 / area) <= 2
         ):
-            continue
-        if r["District"] in ("DADRA AND NAGAR HAVELI", "DAMAN"):
-            continue
-        if r["Area Units"] != "Hectare" or r["Production Units"] != "Tonnes":
-            continue
-        area = float(r["Area"] or 0)
-        if area < 100:
-            continue
-        value = 1000 * float(r["Production"] or 0) / area
-        key = (r["District"].title(), r["Season"], int(r["Year"][:4]))
-        if not 0 < value <= 12000:
-            continue
-        if key in records:
-            raise ValueError("Duplicate observation")
-        records[key] = round(value, 3)
+            raise ValueError(key)
+        records[key] = (int(target), "Telangana", r["district_code"], area, prod)
+    if len(records) != 622:
+        raise ValueError(len(records))
     for folder in (ROOT / "data", ROOT.parent / "docs"):
-        with open(folder / FILE, "w", newline="") as f:
+        with (folder / FILE).open("w", newline="") as f:
             writer = csv.writer(f, lineterminator="\n")
             writer.writerow(
-                ["district", "season", "start_year", "yield_kg_ha", "state"]
+                [
+                    "district",
+                    "season",
+                    "start_year",
+                    "yield_kg_ha",
+                    "state",
+                    "district_code",
+                    "area_ha",
+                    "production_t",
+                ]
             )
             for key, value in sorted(records.items()):
-                writer.writerow([*key, value, "Telangana"])
+                writer.writerow([*key, *value])
 
 
 if __name__ == "__main__":

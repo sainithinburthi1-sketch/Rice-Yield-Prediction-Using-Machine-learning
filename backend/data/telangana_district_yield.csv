@@ -1,300 +1,623 @@
-district,season,start_year,yield_kg_ha,state
-Adilabad,Kharif,2013,2676.3,Telangana
-Adilabad,Kharif,2014,2244.845,Telangana
-Adilabad,Kharif,2015,2550.112,Telangana
-Adilabad,Kharif,2016,2580.488,Telangana
-Adilabad,Kharif,2017,2399.281,Telangana
-Adilabad,Kharif,2018,3174.026,Telangana
-Adilabad,Kharif,2019,3633.858,Telangana
-Adilabad,Rabi,2013,2921.996,Telangana
-Adilabad,Rabi,2014,3223.993,Telangana
-Adilabad,Rabi,2015,2881.975,Telangana
-Adilabad,Rabi,2019,3720.812,Telangana
-Bhadradri,Kharif,2016,3506.236,Telangana
-Bhadradri,Kharif,2017,3082.545,Telangana
-Bhadradri,Kharif,2018,3285.0,Telangana
-Bhadradri,Kharif,2019,3666.994,Telangana
-Bhadradri,Rabi,2016,4111.008,Telangana
-Bhadradri,Rabi,2017,3768.978,Telangana
-Bhadradri,Rabi,2018,4065.968,Telangana
-Bhadradri,Rabi,2019,3293.999,Telangana
-Hanumakonda,Kharif,2019,3500.989,Telangana
-Hanumakonda,Rabi,2019,3798.016,Telangana
-Jagitial,Kharif,2016,3789.004,Telangana
-Jagitial,Kharif,2017,2719.004,Telangana
-Jagitial,Kharif,2018,4250.995,Telangana
-Jagitial,Kharif,2019,4456.001,Telangana
-Jagitial,Rabi,2016,3741.996,Telangana
-Jagitial,Rabi,2017,3500.01,Telangana
-Jagitial,Rabi,2018,3780.003,Telangana
-Jagitial,Rabi,2019,3818.998,Telangana
-Jangoan,Kharif,2016,3436.013,Telangana
-Jangoan,Kharif,2017,2510.993,Telangana
-Jangoan,Kharif,2018,3102.017,Telangana
-Jangoan,Kharif,2019,3196.998,Telangana
-Jangoan,Rabi,2016,3607.992,Telangana
-Jangoan,Rabi,2017,3528.986,Telangana
-Jangoan,Rabi,2018,2798.987,Telangana
-Jangoan,Rabi,2019,3545.995,Telangana
-Jayashankar,Kharif,2016,3388.579,Telangana
-Jayashankar,Kharif,2017,2472.586,Telangana
-Jayashankar,Kharif,2018,3645.988,Telangana
-Jayashankar,Kharif,2019,3208.013,Telangana
-Jayashankar,Rabi,2016,3633.02,Telangana
-Jayashankar,Rabi,2017,3496.989,Telangana
-Jayashankar,Rabi,2018,3323.978,Telangana
-Jayashankar,Rabi,2019,3589.997,Telangana
-Jogulamba,Kharif,2016,2518.492,Telangana
-Jogulamba,Kharif,2017,2276.461,Telangana
-Jogulamba,Kharif,2018,2567.0,Telangana
-Jogulamba,Kharif,2019,3183.995,Telangana
-Jogulamba,Rabi,2016,2657.042,Telangana
-Jogulamba,Rabi,2017,2544.011,Telangana
-Jogulamba,Rabi,2018,2811.056,Telangana
-Jogulamba,Rabi,2019,3170.017,Telangana
-Kamareddy,Kharif,2016,3944.0,Telangana
-Kamareddy,Kharif,2017,3033.902,Telangana
-Kamareddy,Kharif,2018,4251.999,Telangana
-Kamareddy,Kharif,2019,4509.996,Telangana
-Kamareddy,Rabi,2016,3868.006,Telangana
-Kamareddy,Rabi,2017,3801.993,Telangana
-Kamareddy,Rabi,2018,3756.002,Telangana
-Kamareddy,Rabi,2019,4151.001,Telangana
-Karimnagar,Kharif,2013,3495.001,Telangana
-Karimnagar,Kharif,2014,3525.931,Telangana
-Karimnagar,Kharif,2015,3277.004,Telangana
-Karimnagar,Kharif,2016,3788.995,Telangana
-Karimnagar,Kharif,2017,2908.007,Telangana
-Karimnagar,Kharif,2018,3790.998,Telangana
-Karimnagar,Kharif,2019,3364.998,Telangana
-Karimnagar,Rabi,2013,3688.0,Telangana
-Karimnagar,Rabi,2014,3618.995,Telangana
-Karimnagar,Rabi,2015,3194.994,Telangana
-Karimnagar,Rabi,2016,4235.001,Telangana
-Karimnagar,Rabi,2017,4214.995,Telangana
-Karimnagar,Rabi,2018,3684.008,Telangana
-Karimnagar,Rabi,2019,3909.999,Telangana
-Khammam,Kharif,2013,2920.002,Telangana
-Khammam,Kharif,2014,2973.904,Telangana
-Khammam,Kharif,2015,3075.9,Telangana
-Khammam,Kharif,2016,3573.462,Telangana
-Khammam,Kharif,2017,2730.136,Telangana
-Khammam,Kharif,2018,3585.999,Telangana
-Khammam,Kharif,2019,3636.004,Telangana
-Khammam,Rabi,2013,3269.992,Telangana
-Khammam,Rabi,2014,3621.991,Telangana
-Khammam,Rabi,2015,2658.98,Telangana
-Khammam,Rabi,2016,4055.995,Telangana
-Khammam,Rabi,2017,3772.99,Telangana
-Khammam,Rabi,2018,3117.012,Telangana
-Khammam,Rabi,2019,3883.997,Telangana
-Komaram Bheem Asifabad,Kharif,2016,2722.788,Telangana
-Komaram Bheem Asifabad,Kharif,2017,1787.854,Telangana
-Komaram Bheem Asifabad,Kharif,2018,2090.963,Telangana
-Komaram Bheem Asifabad,Kharif,2019,2801.0,Telangana
-Komaram Bheem Asifabad,Rabi,2016,2572.99,Telangana
-Komaram Bheem Asifabad,Rabi,2017,2721.167,Telangana
-Komaram Bheem Asifabad,Rabi,2018,2347.095,Telangana
-Komaram Bheem Asifabad,Rabi,2019,2997.016,Telangana
-Mahabubabad,Kharif,2016,3420.221,Telangana
-Mahabubabad,Kharif,2017,2358.951,Telangana
-Mahabubabad,Kharif,2018,3125.998,Telangana
-Mahabubabad,Kharif,2019,3360.998,Telangana
-Mahabubabad,Rabi,2016,3200.989,Telangana
-Mahabubabad,Rabi,2017,3295.018,Telangana
-Mahabubabad,Rabi,2018,3495.022,Telangana
-Mahabubabad,Rabi,2019,3372.004,Telangana
-Mahbubnagar,Kharif,2013,2906.78,Telangana
-Mahbubnagar,Kharif,2014,2536.855,Telangana
-Mahbubnagar,Kharif,2015,2261.839,Telangana
-Mahbubnagar,Kharif,2016,2815.117,Telangana
-Mahbubnagar,Kharif,2017,1934.434,Telangana
-Mahbubnagar,Kharif,2018,2438.009,Telangana
-Mahbubnagar,Kharif,2019,3462.997,Telangana
-Mahbubnagar,Rabi,2013,2730.003,Telangana
-Mahbubnagar,Rabi,2014,2743.996,Telangana
-Mahbubnagar,Rabi,2015,2171.01,Telangana
-Mahbubnagar,Rabi,2016,2553.009,Telangana
-Mahbubnagar,Rabi,2017,2953.984,Telangana
-Mahbubnagar,Rabi,2018,2592.046,Telangana
-Mahbubnagar,Rabi,2019,3312.993,Telangana
-Mancherial,Kharif,2016,3108.531,Telangana
-Mancherial,Kharif,2017,1904.84,Telangana
-Mancherial,Kharif,2018,3227.01,Telangana
-Mancherial,Kharif,2019,2673.995,Telangana
-Mancherial,Rabi,2016,3704.982,Telangana
-Mancherial,Rabi,2017,3706.027,Telangana
-Mancherial,Rabi,2018,3658.019,Telangana
-Mancherial,Rabi,2019,4246.996,Telangana
-Medak,Kharif,2013,3626.552,Telangana
-Medak,Kharif,2014,3167.511,Telangana
-Medak,Kharif,2015,2843.088,Telangana
-Medak,Kharif,2016,3064.008,Telangana
-Medak,Kharif,2017,2877.993,Telangana
-Medak,Kharif,2018,3476.99,Telangana
-Medak,Kharif,2019,4381.008,Telangana
-Medak,Rabi,2013,3697.999,Telangana
-Medak,Rabi,2014,3487.998,Telangana
-Medak,Rabi,2015,2863.983,Telangana
-Medak,Rabi,2016,4127.0,Telangana
-Medak,Rabi,2017,3442.0,Telangana
-Medak,Rabi,2018,3217.995,Telangana
-Medak,Rabi,2019,3741.003,Telangana
-Medchal,Kharif,2016,2629.785,Telangana
-Medchal,Kharif,2017,3304.088,Telangana
-Medchal,Kharif,2018,4156.002,Telangana
-Medchal,Rabi,2016,3886.997,Telangana
-Medchal,Rabi,2017,3931.898,Telangana
-Medchal,Rabi,2018,3361.954,Telangana
-Medchal Malkajgiri,Kharif,2019,3928.975,Telangana
-Medchal Malkajgiri,Rabi,2019,3445.963,Telangana
-Mulugu,Kharif,2018,3645.987,Telangana
-Mulugu,Kharif,2019,3420.007,Telangana
-Mulugu,Rabi,2018,3324.016,Telangana
-Mulugu,Rabi,2019,3826.028,Telangana
-Nagarkurnool,Kharif,2016,2788.793,Telangana
-Nagarkurnool,Kharif,2017,2184.961,Telangana
-Nagarkurnool,Kharif,2018,2377.026,Telangana
-Nagarkurnool,Kharif,2019,3329.017,Telangana
-Nagarkurnool,Rabi,2016,2331.998,Telangana
-Nagarkurnool,Rabi,2017,3170.977,Telangana
-Nagarkurnool,Rabi,2018,2659.029,Telangana
-Nagarkurnool,Rabi,2019,3458.992,Telangana
-Nalgonda,Kharif,2013,2842.001,Telangana
-Nalgonda,Kharif,2014,3098.001,Telangana
-Nalgonda,Kharif,2015,3050.999,Telangana
-Nalgonda,Kharif,2016,3368.995,Telangana
-Nalgonda,Kharif,2017,2679.003,Telangana
-Nalgonda,Kharif,2018,3106.996,Telangana
-Nalgonda,Kharif,2019,3448.997,Telangana
-Nalgonda,Rabi,2013,3270.002,Telangana
-Nalgonda,Rabi,2014,3368.997,Telangana
-Nalgonda,Rabi,2015,2714.003,Telangana
-Nalgonda,Rabi,2016,3509.995,Telangana
-Nalgonda,Rabi,2017,3165.997,Telangana
-Nalgonda,Rabi,2018,3291.005,Telangana
-Nalgonda,Rabi,2019,3440.999,Telangana
-Narayanapet,Kharif,2018,2438.025,Telangana
-Narayanapet,Kharif,2019,3168.987,Telangana
-Narayanapet,Rabi,2018,2591.994,Telangana
-Narayanapet,Rabi,2019,3366.983,Telangana
-Nirmal,Kharif,2016,3116.765,Telangana
-Nirmal,Kharif,2017,2383.006,Telangana
-Nirmal,Kharif,2018,3237.988,Telangana
-Nirmal,Kharif,2019,3649.002,Telangana
-Nirmal,Rabi,2016,3025.006,Telangana
-Nirmal,Rabi,2017,3734.018,Telangana
-Nirmal,Rabi,2018,3448.975,Telangana
-Nirmal,Rabi,2019,3871.006,Telangana
-Nizamabad,Kharif,2013,4085.277,Telangana
-Nizamabad,Kharif,2014,3597.001,Telangana
-Nizamabad,Kharif,2015,2594.996,Telangana
-Nizamabad,Kharif,2016,3943.996,Telangana
-Nizamabad,Kharif,2017,3514.997,Telangana
-Nizamabad,Kharif,2018,4203.997,Telangana
-Nizamabad,Kharif,2019,4151.0,Telangana
-Nizamabad,Rabi,2013,3889.005,Telangana
-Nizamabad,Rabi,2014,3802.005,Telangana
-Nizamabad,Rabi,2015,3072.989,Telangana
-Nizamabad,Rabi,2016,4160.002,Telangana
-Nizamabad,Rabi,2017,4062.994,Telangana
-Nizamabad,Rabi,2018,3964.003,Telangana
-Nizamabad,Rabi,2019,4033.003,Telangana
-Peddapalli,Kharif,2016,3789.002,Telangana
-Peddapalli,Kharif,2017,2917.993,Telangana
-Peddapalli,Kharif,2018,3997.993,Telangana
-Peddapalli,Kharif,2019,3833.004,Telangana
-Peddapalli,Rabi,2016,4365.0,Telangana
-Peddapalli,Rabi,2017,4087.988,Telangana
-Peddapalli,Rabi,2018,3894.994,Telangana
-Peddapalli,Rabi,2019,4078.995,Telangana
-Rajanna,Kharif,2016,3788.979,Telangana
-Rajanna,Kharif,2017,3103.019,Telangana
-Rajanna,Kharif,2018,3700.017,Telangana
-Rajanna,Kharif,2019,4340.991,Telangana
-Rajanna,Rabi,2016,3986.012,Telangana
-Rajanna,Rabi,2017,3234.007,Telangana
-Rajanna,Rabi,2018,3523.997,Telangana
-Rajanna,Rabi,2019,3950.003,Telangana
-Rangareddi,Kharif,2013,2317.994,Telangana
-Rangareddi,Kharif,2014,2534.996,Telangana
-Rangareddi,Kharif,2015,2594.006,Telangana
-Rangareddi,Kharif,2016,2629.996,Telangana
-Rangareddi,Kharif,2017,2485.969,Telangana
-Rangareddi,Kharif,2018,3090.983,Telangana
-Rangareddi,Kharif,2019,3300.014,Telangana
-Rangareddi,Rabi,2013,2233.015,Telangana
-Rangareddi,Rabi,2014,2786.986,Telangana
-Rangareddi,Rabi,2015,2372.959,Telangana
-Rangareddi,Rabi,2016,3087.056,Telangana
-Rangareddi,Rabi,2017,3117.034,Telangana
-Rangareddi,Rabi,2018,1922.924,Telangana
-Rangareddi,Rabi,2019,2752.99,Telangana
-Sangareddy,Kharif,2016,3062.359,Telangana
-Sangareddy,Kharif,2017,3165.114,Telangana
-Sangareddy,Kharif,2018,3030.014,Telangana
-Sangareddy,Kharif,2019,3884.015,Telangana
-Sangareddy,Rabi,2016,4649.973,Telangana
-Sangareddy,Rabi,2017,4445.979,Telangana
-Sangareddy,Rabi,2018,2733.076,Telangana
-Sangareddy,Rabi,2019,3133.979,Telangana
-Siddipet,Kharif,2016,3063.982,Telangana
-Siddipet,Kharif,2017,3280.997,Telangana
-Siddipet,Kharif,2018,3301.991,Telangana
-Siddipet,Kharif,2019,3740.995,Telangana
-Siddipet,Rabi,2016,3874.006,Telangana
-Siddipet,Rabi,2017,3744.0,Telangana
-Siddipet,Rabi,2018,2390.017,Telangana
-Siddipet,Rabi,2019,3795.003,Telangana
-Suryapet,Kharif,2016,3368.996,Telangana
-Suryapet,Kharif,2017,3422.998,Telangana
-Suryapet,Kharif,2018,3313.0,Telangana
-Suryapet,Kharif,2019,3531.997,Telangana
-Suryapet,Rabi,2016,3687.996,Telangana
-Suryapet,Rabi,2017,3741.002,Telangana
-Suryapet,Rabi,2018,3603.005,Telangana
-Suryapet,Rabi,2019,3627.999,Telangana
-Vikarabad,Kharif,2016,2630.028,Telangana
-Vikarabad,Kharif,2017,2475.975,Telangana
-Vikarabad,Kharif,2018,2957.97,Telangana
-Vikarabad,Kharif,2019,3186.981,Telangana
-Vikarabad,Rabi,2016,2647.97,Telangana
-Vikarabad,Rabi,2017,3302.039,Telangana
-Vikarabad,Rabi,2018,2844.974,Telangana
-Vikarabad,Rabi,2019,3551.981,Telangana
-Wanaparthy,Kharif,2016,2795.649,Telangana
-Wanaparthy,Kharif,2017,2020.602,Telangana
-Wanaparthy,Kharif,2018,2995.002,Telangana
-Wanaparthy,Kharif,2019,3293.001,Telangana
-Wanaparthy,Rabi,2016,2877.986,Telangana
-Wanaparthy,Rabi,2017,2817.007,Telangana
-Wanaparthy,Rabi,2018,2818.006,Telangana
-Wanaparthy,Rabi,2019,3321.001,Telangana
-Warangal,Kharif,2013,3147.793,Telangana
-Warangal,Kharif,2014,2953.034,Telangana
-Warangal,Kharif,2015,3164.64,Telangana
-Warangal,Kharif,2016,3435.997,Telangana
-Warangal,Kharif,2017,2475.995,Telangana
-Warangal,Kharif,2018,3342.996,Telangana
-Warangal,Kharif,2019,3432.002,Telangana
-Warangal,Rabi,2013,3129.995,Telangana
-Warangal,Rabi,2014,3341.994,Telangana
-Warangal,Rabi,2015,3162.991,Telangana
-Warangal,Rabi,2016,3979.994,Telangana
-Warangal,Rabi,2017,3233.983,Telangana
-Warangal,Rabi,2018,3447.982,Telangana
-Warangal,Rabi,2019,3781.993,Telangana
-Warangal Urban,Kharif,2016,3436.026,Telangana
-Warangal Urban,Kharif,2017,2462.975,Telangana
-Warangal Urban,Kharif,2018,3502.015,Telangana
-Warangal Urban,Rabi,2016,3772.006,Telangana
-Warangal Urban,Rabi,2017,4238.014,Telangana
-Warangal Urban,Rabi,2018,3279.964,Telangana
-Yadadri,Kharif,2016,3369.012,Telangana
-Yadadri,Kharif,2017,3309.998,Telangana
-Yadadri,Kharif,2018,3379.0,Telangana
-Yadadri,Kharif,2019,3758.005,Telangana
-Yadadri,Rabi,2016,3838.006,Telangana
-Yadadri,Rabi,2017,3620.995,Telangana
-Yadadri,Rabi,2018,3525.992,Telangana
-Yadadri,Rabi,2019,3552.002,Telangana
+district,season,start_year,yield_kg_ha,state,district_code,area_ha,production_t
+Adilabad,Kharif,2013,2676,Telangana,501,65502.0,175303.0
+Adilabad,Kharif,2014,2245,Telangana,501,36084.0,81003.0
+Adilabad,Kharif,2015,2550,Telangana,501,42575.0,108571.0
+Adilabad,Kharif,2016,2580,Telangana,501,1230.0,3174.0
+Adilabad,Kharif,2017,2399,Telangana,501,556.0,1334.0
+Adilabad,Kharif,2018,3174,Telangana,501,385.0,1222.0
+Adilabad,Kharif,2019,3634,Telangana,501,508.0,1846.0
+Adilabad,Kharif,2020,2949,Telangana,501,884.0,2607.0
+Adilabad,Kharif,2021,3296,Telangana,501,804.0,2650.0
+Adilabad,Kharif,2022,3498,Telangana,501,671.0,2347.0
+Adilabad,Kharif,2023,3630,Telangana,501,711.81,2583.95
+Adilabad,Kharif,2024,3640,Telangana,501,761.24,2771.11
+Adilabad,Rabi,2013,2922,Telangana,501,25191.0,73608.0
+Adilabad,Rabi,2014,3224,Telangana,501,13996.0,45123.0
+Adilabad,Rabi,2015,2882,Telangana,501,14929.0,43025.0
+Adilabad,Rabi,2016,3793,Telangana,501,29.0,110.0
+Adilabad,Rabi,2017,3600,Telangana,501,15.0,54.0
+Adilabad,Rabi,2018,3405,Telangana,501,42.0,143.0
+Adilabad,Rabi,2019,3721,Telangana,501,197.0,733.0
+Adilabad,Rabi,2020,3884,Telangana,501,172.0,668.0
+Adilabad,Rabi,2021,3571,Telangana,501,28.0,100.0
+Adilabad,Rabi,2022,3447,Telangana,501,197.0,679.0
+Adilabad,Rabi,2023,3567,Telangana,501,137.02,488.75
+Adilabad,Rabi,2024,3613,Telangana,501,89.51,323.42
+Bhadradri Kothagudem,Kharif,2016,3506,Telangana,690,45862.0,160803.0
+Bhadradri Kothagudem,Kharif,2017,3083,Telangana,690,46629.0,143736.0
+Bhadradri Kothagudem,Kharif,2018,3285,Telangana,690,46593.0,153058.0
+Bhadradri Kothagudem,Kharif,2019,3667,Telangana,690,57972.0,212583.0
+Bhadradri Kothagudem,Kharif,2020,3160,Telangana,690,63935.0,202065.0
+Bhadradri Kothagudem,Kharif,2021,3185,Telangana,690,70799.0,225479.0
+Bhadradri Kothagudem,Kharif,2022,3470,Telangana,690,66484.0,230699.0
+Bhadradri Kothagudem,Kharif,2023,3327,Telangana,690,62914.9,209288.57
+Bhadradri Kothagudem,Kharif,2024,3581,Telangana,690,61358.64,219740.16
+Bhadradri Kothagudem,Rabi,2016,4111,Telangana,690,7531.0,30960.0
+Bhadradri Kothagudem,Rabi,2017,3769,Telangana,690,7601.0,28648.0
+Bhadradri Kothagudem,Rabi,2018,4066,Telangana,690,7064.0,28722.0
+Bhadradri Kothagudem,Rabi,2019,3294,Telangana,690,22711.0,74810.0
+Bhadradri Kothagudem,Rabi,2020,1540,Telangana,690,27375.0,42158.0
+Bhadradri Kothagudem,Rabi,2021,3161,Telangana,690,8484.0,26818.0
+Bhadradri Kothagudem,Rabi,2022,3573,Telangana,690,25261.0,90258.0
+Bhadradri Kothagudem,Rabi,2023,3442,Telangana,690,24699.53,85008.02
+Bhadradri Kothagudem,Rabi,2024,3133,Telangana,690,29838.64,93471.92
+Hanumakonda,Kharif,2016,3436,Telangana,686,15772.0,54193.0
+Hanumakonda,Kharif,2017,2463,Telangana,686,16651.0,41011.0
+Hanumakonda,Kharif,2018,3502,Telangana,686,15384.0,53875.0
+Hanumakonda,Kharif,2019,3501,Telangana,686,26807.0,93851.0
+Hanumakonda,Kharif,2020,2889,Telangana,686,39018.0,112710.0
+Hanumakonda,Kharif,2021,3298,Telangana,686,60942.0,200987.0
+Hanumakonda,Kharif,2022,3587,Telangana,686,59900.0,214861.0
+Hanumakonda,Kharif,2023,3943,Telangana,686,56967.74,224602.87
+Hanumakonda,Kharif,2024,3515,Telangana,686,54670.39,192179.44
+Hanumakonda,Rabi,2016,3772,Telangana,686,22198.0,83731.0
+Hanumakonda,Rabi,2017,4238,Telangana,686,18146.0,76903.0
+Hanumakonda,Rabi,2018,3280,Telangana,686,13316.0,43676.0
+Hanumakonda,Rabi,2019,3798,Telangana,686,30042.0,114100.0
+Hanumakonda,Rabi,2020,3679,Telangana,686,42981.0,158127.0
+Hanumakonda,Rabi,2021,3928,Telangana,686,37887.0,148820.0
+Hanumakonda,Rabi,2022,3864,Telangana,686,54186.0,209375.0
+Hanumakonda,Rabi,2023,3667,Telangana,686,48706.97,178594.93
+Hanumakonda,Rabi,2024,3223,Telangana,686,49877.39,160732.46
+Jagitial,Kharif,2016,3789,Telangana,681,39759.0,150647.0
+Jagitial,Kharif,2017,2719,Telangana,681,43602.0,118554.0
+Jagitial,Kharif,2018,4251,Telangana,681,58567.0,248968.0
+Jagitial,Kharif,2019,4456,Telangana,681,92491.0,412140.0
+Jagitial,Kharif,2020,3168,Telangana,681,114178.0,361696.0
+Jagitial,Kharif,2021,3528,Telangana,681,118515.0,418121.0
+Jagitial,Kharif,2022,3611,Telangana,681,122197.0,441253.0
+Jagitial,Kharif,2023,3816,Telangana,681,119928.93,457606.0
+Jagitial,Kharif,2024,3723,Telangana,681,116103.59,432282.93
+Jagitial,Rabi,2016,3742,Telangana,681,59092.0,221122.0
+Jagitial,Rabi,2017,3500,Telangana,681,48935.0,171273.0
+Jagitial,Rabi,2018,3780,Telangana,681,48087.0,181769.0
+Jagitial,Rabi,2019,3819,Telangana,681,102546.0,391623.0
+Jagitial,Rabi,2020,4297,Telangana,681,120376.0,517256.0
+Jagitial,Rabi,2021,3822,Telangana,681,74742.0,285664.0
+Jagitial,Rabi,2022,3616,Telangana,681,120927.0,437272.0
+Jagitial,Rabi,2023,3824,Telangana,681,121861.43,465956.21
+Jagitial,Rabi,2024,3881,Telangana,681,114712.67,445243.45
+Jangoan,Kharif,2016,3436,Telangana,689,20004.0,68734.0
+Jangoan,Kharif,2017,2511,Telangana,689,26245.0,65901.0
+Jangoan,Kharif,2018,3102,Telangana,689,22506.0,69814.0
+Jangoan,Kharif,2019,3197,Telangana,689,30645.0,97972.0
+Jangoan,Kharif,2020,2797,Telangana,689,60403.0,168957.0
+Jangoan,Kharif,2021,3208,Telangana,689,77381.0,248238.0
+Jangoan,Kharif,2022,2903,Telangana,689,86366.0,250720.0
+Jangoan,Kharif,2023,2466,Telangana,689,85483.43,210834.44
+Jangoan,Kharif,2024,2848,Telangana,689,78633.39,223963.05
+Jangoan,Rabi,2016,3608,Telangana,689,34336.0,123884.0
+Jangoan,Rabi,2017,3529,Telangana,689,25116.0,88634.0
+Jangoan,Rabi,2018,2799,Telangana,689,18949.0,53038.0
+Jangoan,Rabi,2019,3546,Telangana,689,46799.0,165949.0
+Jangoan,Rabi,2020,3793,Telangana,689,64690.0,245369.0
+Jangoan,Rabi,2021,3188,Telangana,689,57057.0,181898.0
+Jangoan,Rabi,2022,2161,Telangana,689,78000.0,168558.0
+Jangoan,Rabi,2023,2654,Telangana,689,73346.49,194665.67
+Jangoan,Rabi,2024,2754,Telangana,689,73362.1,202061.91
+Jayashankar Bhupalapally,Kharif,2016,3389,Telangana,687,62937.0,213267.0
+Jayashankar Bhupalapally,Kharif,2017,2473,Telangana,687,59970.0,148281.0
+Jayashankar Bhupalapally,Kharif,2018,3646,Telangana,687,27081.0,98737.0
+Jayashankar Bhupalapally,Kharif,2019,3208,Telangana,687,33296.0,106814.0
+Jayashankar Bhupalapally,Kharif,2020,2713,Telangana,687,40704.0,110448.0
+Jayashankar Bhupalapally,Kharif,2021,2939,Telangana,687,43300.0,127259.0
+Jayashankar Bhupalapally,Kharif,2022,3253,Telangana,687,44401.0,144436.0
+Jayashankar Bhupalapally,Kharif,2023,3455,Telangana,687,43309.33,149612.79
+Jayashankar Bhupalapally,Kharif,2024,3220,Telangana,687,41822.26,134676.78
+Jayashankar Bhupalapally,Rabi,2016,3633,Telangana,687,24331.0,88395.0
+Jayashankar Bhupalapally,Rabi,2017,3497,Telangana,687,24906.0,87096.0
+Jayashankar Bhupalapally,Rabi,2018,3324,Telangana,687,11331.0,37664.0
+Jayashankar Bhupalapally,Rabi,2019,3590,Telangana,687,25912.0,93024.0
+Jayashankar Bhupalapally,Rabi,2020,3825,Telangana,687,32288.0,123502.0
+Jayashankar Bhupalapally,Rabi,2021,2888,Telangana,687,19781.0,57128.0
+Jayashankar Bhupalapally,Rabi,2022,3093,Telangana,687,34104.0,105484.0
+Jayashankar Bhupalapally,Rabi,2023,3676,Telangana,687,34027.87,125073.02
+Jayashankar Bhupalapally,Rabi,2024,3270,Telangana,687,34749.06,113627.92
+Jogulamba Gadwal,Kharif,2016,2518,Telangana,695,15493.0,39019.0
+Jogulamba Gadwal,Kharif,2017,2276,Telangana,695,17677.0,40241.0
+Jogulamba Gadwal,Kharif,2018,2567,Telangana,695,21127.0,54233.0
+Jogulamba Gadwal,Kharif,2019,3184,Telangana,695,27604.0,87891.0
+Jogulamba Gadwal,Kharif,2020,2854,Telangana,695,32754.0,93483.0
+Jogulamba Gadwal,Kharif,2021,2541,Telangana,695,38920.0,98893.0
+Jogulamba Gadwal,Kharif,2022,3400,Telangana,695,35692.0,121353.0
+Jogulamba Gadwal,Kharif,2023,3002,Telangana,695,31657.1,95038.28
+Jogulamba Gadwal,Kharif,2024,3180,Telangana,695,33417.3,106274.22
+Jogulamba Gadwal,Rabi,2016,2657,Telangana,695,6546.0,17393.0
+Jogulamba Gadwal,Rabi,2017,2544,Telangana,695,8373.0,21301.0
+Jogulamba Gadwal,Rabi,2018,2811,Telangana,695,6277.0,17645.0
+Jogulamba Gadwal,Rabi,2019,3170,Telangana,695,17810.0,56458.0
+Jogulamba Gadwal,Rabi,2020,3121,Telangana,695,23551.0,73503.0
+Jogulamba Gadwal,Rabi,2021,2995,Telangana,695,13904.0,41642.0
+Jogulamba Gadwal,Rabi,2022,3175,Telangana,695,28257.0,89716.0
+Jogulamba Gadwal,Rabi,2023,2694,Telangana,695,21278.04,57313.17
+Jogulamba Gadwal,Rabi,2024,2982,Telangana,695,34041.59,101500.39
+Kamareddy,Kharif,2016,3944,Telangana,685,35357.0,139448.0
+Kamareddy,Kharif,2017,3034,Telangana,685,54599.0,165648.0
+Kamareddy,Kharif,2018,4252,Telangana,685,54663.0,232427.0
+Kamareddy,Kharif,2019,4510,Telangana,685,84732.0,382141.0
+Kamareddy,Kharif,2020,3296,Telangana,685,100303.0,330633.0
+Kamareddy,Kharif,2021,3800,Telangana,685,113744.0,432227.0
+Kamareddy,Kharif,2022,4290,Telangana,685,122025.0,523487.0
+Kamareddy,Kharif,2023,4430,Telangana,685,123763.81,548243.68
+Kamareddy,Kharif,2024,4635,Telangana,685,117851.59,546279.11
+Kamareddy,Rabi,2016,3868,Telangana,685,44593.0,172486.0
+Kamareddy,Rabi,2017,3802,Telangana,685,39332.0,149540.0
+Kamareddy,Rabi,2018,3756,Telangana,685,23451.0,88082.0
+Kamareddy,Rabi,2019,4151,Telangana,685,74463.0,309096.0
+Kamareddy,Rabi,2020,4332,Telangana,685,99340.0,430341.0
+Kamareddy,Rabi,2021,4323,Telangana,685,62328.0,269444.0
+Kamareddy,Rabi,2022,3549,Telangana,685,104991.0,372613.0
+Kamareddy,Rabi,2023,4231,Telangana,685,99801.28,422288.05
+Kamareddy,Rabi,2024,4076,Telangana,685,93024.73,379153.55
+Karimnagar,Kharif,2013,3495,Telangana,508,209454.0,732042.0
+Karimnagar,Kharif,2014,3526,Telangana,508,179282.0,632136.0
+Karimnagar,Kharif,2015,3277,Telangana,508,116345.0,381263.0
+Karimnagar,Kharif,2016,3789,Telangana,508,33075.0,125321.0
+Karimnagar,Kharif,2017,2908,Telangana,508,46710.0,135833.0
+Karimnagar,Kharif,2018,3791,Telangana,508,54612.0,207034.0
+Karimnagar,Kharif,2019,3365,Telangana,508,79406.0,267201.0
+Karimnagar,Kharif,2020,3010,Telangana,508,102368.0,308096.0
+Karimnagar,Kharif,2021,3121,Telangana,508,110458.0,344739.0
+Karimnagar,Kharif,2022,3259,Telangana,508,110266.0,359357.0
+Karimnagar,Kharif,2023,3746,Telangana,508,107134.72,401347.64
+Karimnagar,Kharif,2024,3573,Telangana,508,102920.4,367759.47
+Karimnagar,Rabi,2013,3688,Telangana,508,208458.0,768793.0
+Karimnagar,Rabi,2014,3619,Telangana,508,99151.0,358827.0
+Karimnagar,Rabi,2015,3195,Telangana,508,54053.0,172699.0
+Karimnagar,Rabi,2016,4235,Telangana,508,61906.0,262172.0
+Karimnagar,Rabi,2017,4215,Telangana,508,55178.0,232575.0
+Karimnagar,Rabi,2018,3684,Telangana,508,48707.0,179437.0
+Karimnagar,Rabi,2019,3910,Telangana,508,89721.0,350809.0
+Karimnagar,Rabi,2020,4327,Telangana,508,107052.0,463214.0
+Karimnagar,Rabi,2021,3744,Telangana,508,85972.0,321879.0
+Karimnagar,Rabi,2022,3155,Telangana,508,109804.0,346432.0
+Karimnagar,Rabi,2023,3858,Telangana,508,108189.48,417416.78
+Karimnagar,Rabi,2024,3917,Telangana,508,104789.94,410480.57
+Khammam,Kharif,2013,2920,Telangana,509,148142.0,432575.0
+Khammam,Kharif,2014,2974,Telangana,509,110439.0,328435.0
+Khammam,Kharif,2015,3076,Telangana,509,109579.0,337054.0
+Khammam,Kharif,2016,3573,Telangana,509,37999.0,135788.0
+Khammam,Kharif,2017,2730,Telangana,509,56206.0,153450.0
+Khammam,Kharif,2018,3586,Telangana,509,82437.0,295619.0
+Khammam,Kharif,2019,3636,Telangana,509,92196.0,335225.0
+Khammam,Kharif,2020,3052,Telangana,509,113361.0,345938.0
+Khammam,Kharif,2021,2906,Telangana,509,119611.0,347590.0
+Khammam,Kharif,2022,3508,Telangana,509,117343.0,411639.0
+Khammam,Kharif,2023,3333,Telangana,509,110169.07,367246.3
+Khammam,Kharif,2024,3439,Telangana,509,108671.59,373746.9
+Khammam,Rabi,2013,3270,Telangana,509,43642.0,142709.0
+Khammam,Rabi,2014,3622,Telangana,509,35269.0,127744.0
+Khammam,Rabi,2015,2659,Telangana,509,12143.0,32288.0
+Khammam,Rabi,2016,4056,Telangana,509,30735.0,124661.0
+Khammam,Rabi,2017,3773,Telangana,509,51130.0,192913.0
+Khammam,Rabi,2018,3117,Telangana,509,31843.0,99255.0
+Khammam,Rabi,2019,3884,Telangana,509,82093.0,318849.0
+Khammam,Rabi,2020,3613,Telangana,509,91222.0,329585.0
+Khammam,Rabi,2021,3045,Telangana,509,37168.0,113177.0
+Khammam,Rabi,2022,3442,Telangana,509,86958.0,299309.0
+Khammam,Rabi,2023,2986,Telangana,509,43018.15,128438.84
+Khammam,Rabi,2024,3699,Telangana,509,89069.35,329425.97
+Kumuram Bheem Asifabad,Kharif,2016,2723,Telangana,699,11980.0,32619.0
+Kumuram Bheem Asifabad,Kharif,2017,1788,Telangana,699,7311.0,13071.0
+Kumuram Bheem Asifabad,Kharif,2018,2091,Telangana,699,11774.0,24619.0
+Kumuram Bheem Asifabad,Kharif,2019,2801,Telangana,699,24201.0,67787.0
+Kumuram Bheem Asifabad,Kharif,2020,2750,Telangana,699,22336.0,61431.0
+Kumuram Bheem Asifabad,Kharif,2021,2460,Telangana,699,21936.0,53963.0
+Kumuram Bheem Asifabad,Kharif,2022,2796,Telangana,699,23794.0,66528.0
+Kumuram Bheem Asifabad,Kharif,2023,3036,Telangana,699,22391.07,67975.86
+Kumuram Bheem Asifabad,Kharif,2024,3099,Telangana,699,20472.52,63448.62
+Kumuram Bheem Asifabad,Rabi,2016,2573,Telangana,699,2836.0,7297.0
+Kumuram Bheem Asifabad,Rabi,2017,2721,Telangana,699,2263.0,6158.0
+Kumuram Bheem Asifabad,Rabi,2018,2347,Telangana,699,2737.0,6424.0
+Kumuram Bheem Asifabad,Rabi,2019,2997,Telangana,699,5026.0,15063.0
+Kumuram Bheem Asifabad,Rabi,2020,3614,Telangana,699,6624.0,23939.0
+Kumuram Bheem Asifabad,Rabi,2021,2752,Telangana,699,2198.0,6049.0
+Kumuram Bheem Asifabad,Rabi,2022,2942,Telangana,699,7313.0,21515.0
+Kumuram Bheem Asifabad,Rabi,2023,3135,Telangana,699,8130.16,25485.84
+Kumuram Bheem Asifabad,Rabi,2024,3021,Telangana,699,9075.28,27419.36
+Mahabubabad,Kharif,2016,3420,Telangana,688,29989.0,102569.0
+Mahabubabad,Kharif,2017,2359,Telangana,688,36342.0,85729.0
+Mahabubabad,Kharif,2018,3126,Telangana,688,39461.0,123355.0
+Mahabubabad,Kharif,2019,3361,Telangana,688,46834.0,157409.0
+Mahabubabad,Kharif,2020,2750,Telangana,688,63742.0,175312.0
+Mahabubabad,Kharif,2021,2810,Telangana,688,86666.0,243531.0
+Mahabubabad,Kharif,2022,3378,Telangana,688,85844.0,289981.0
+Mahabubabad,Kharif,2023,3213,Telangana,688,84508.31,271561.92
+Mahabubabad,Kharif,2024,3170,Telangana,688,81669.15,258908.73
+Mahabubabad,Rabi,2016,3201,Telangana,688,17792.0,56952.0
+Mahabubabad,Rabi,2017,3295,Telangana,688,16660.0,54895.0
+Mahabubabad,Rabi,2018,3495,Telangana,688,14264.0,49853.0
+Mahabubabad,Rabi,2019,3372,Telangana,688,46056.0,155301.0
+Mahabubabad,Rabi,2020,3556,Telangana,688,64077.0,227858.0
+Mahabubabad,Rabi,2021,3145,Telangana,688,36124.0,113610.0
+Mahabubabad,Rabi,2022,2924,Telangana,688,58373.0,170683.0
+Mahabubabad,Rabi,2023,3249,Telangana,688,52741.55,171368.85
+Mahabubabad,Rabi,2024,3263,Telangana,688,58052.86,189437.16
+Mahabubnagar,Kharif,2013,2907,Telangana,512,103744.0,301561.0
+Mahabubnagar,Kharif,2014,2537,Telangana,512,111302.0,282357.0
+Mahabubnagar,Kharif,2015,2262,Telangana,512,66075.0,149451.0
+Mahabubnagar,Kharif,2016,2815,Telangana,512,32691.0,92029.0
+Mahabubnagar,Kharif,2017,1934,Telangana,512,31129.0,60217.0
+Mahabubnagar,Kharif,2018,2438,Telangana,512,11792.0,28749.0
+Mahabubnagar,Kharif,2019,3463,Telangana,512,13972.0,48385.0
+Mahabubnagar,Kharif,2020,3015,Telangana,512,46227.0,139363.0
+Mahabubnagar,Kharif,2021,3363,Telangana,512,68867.0,231600.0
+Mahabubnagar,Kharif,2022,3367,Telangana,512,76436.0,257360.0
+Mahabubnagar,Kharif,2023,3889,Telangana,512,75278.93,292764.22
+Mahabubnagar,Kharif,2024,3858,Telangana,512,72638.27,280257.41
+Mahabubnagar,Rabi,2013,2730,Telangana,512,64886.0,177139.0
+Mahabubnagar,Rabi,2014,2744,Telangana,512,49468.0,135740.0
+Mahabubnagar,Rabi,2015,2171,Telangana,512,30203.0,65571.0
+Mahabubnagar,Rabi,2016,2553,Telangana,512,19638.0,50136.0
+Mahabubnagar,Rabi,2017,2954,Telangana,512,27990.0,82682.0
+Mahabubnagar,Rabi,2018,2592,Telangana,512,6839.0,17727.0
+Mahabubnagar,Rabi,2019,3313,Telangana,512,17109.0,56682.0
+Mahabubnagar,Rabi,2020,3652,Telangana,512,48979.0,178871.0
+Mahabubnagar,Rabi,2021,3501,Telangana,512,29345.0,102737.0
+Mahabubnagar,Rabi,2022,3527,Telangana,512,59454.0,209694.0
+Mahabubnagar,Rabi,2023,2863,Telangana,512,45654.53,130722.64
+Mahabubnagar,Rabi,2024,3330,Telangana,512,64763.86,215659.62
+Mancherial,Kharif,2016,3109,Telangana,684,27651.0,85954.0
+Mancherial,Kharif,2017,1905,Telangana,684,29897.0,56949.0
+Mancherial,Kharif,2018,3227,Telangana,684,39549.0,127625.0
+Mancherial,Kharif,2019,2674,Telangana,684,65137.0,174176.0
+Mancherial,Kharif,2020,2427,Telangana,684,66224.0,160706.0
+Mancherial,Kharif,2021,2569,Telangana,684,65811.0,169068.0
+Mancherial,Kharif,2022,3047,Telangana,684,63784.0,194350.0
+Mancherial,Kharif,2023,3511,Telangana,684,61733.37,216749.97
+Mancherial,Kharif,2024,3189,Telangana,684,58200.45,185613.81
+Mancherial,Rabi,2016,3705,Telangana,684,14572.0,53989.0
+Mancherial,Rabi,2017,3706,Telangana,684,17437.0,64622.0
+Mancherial,Rabi,2018,3658,Telangana,684,20738.0,75860.0
+Mancherial,Rabi,2019,4247,Telangana,684,38616.0,164002.0
+Mancherial,Rabi,2020,3907,Telangana,684,44712.0,174690.0
+Mancherial,Rabi,2021,3042,Telangana,684,25313.0,77002.0
+Mancherial,Rabi,2022,3259,Telangana,684,41820.0,136291.0
+Mancherial,Rabi,2023,3141,Telangana,684,42467.08,133374.17
+Mancherial,Rabi,2024,3278,Telangana,684,47155.09,154560.04
+Medak,Kharif,2013,3627,Telangana,513,108639.0,393985.0
+Medak,Kharif,2014,3168,Telangana,513,73983.0,234342.0
+Medak,Kharif,2015,2843,Telangana,513,61512.0,174884.0
+Medak,Kharif,2016,3064,Telangana,513,31715.0,97175.0
+Medak,Kharif,2017,2878,Telangana,513,45317.0,130422.0
+Medak,Kharif,2018,3477,Telangana,513,31269.0,108722.0
+Medak,Kharif,2019,4381,Telangana,513,48432.0,212181.0
+Medak,Kharif,2020,2565,Telangana,513,78867.0,202291.0
+Medak,Kharif,2021,3748,Telangana,513,103929.0,389526.0
+Medak,Kharif,2022,3649,Telangana,513,119309.0,435359.0
+Medak,Kharif,2023,3799,Telangana,513,117485.83,446302.51
+Medak,Kharif,2024,3749,Telangana,513,111629.11,418525.86
+Medak,Rabi,2013,3698,Telangana,513,62331.0,230500.0
+Medak,Rabi,2014,3488,Telangana,513,36910.0,128742.0
+Medak,Rabi,2015,2864,Telangana,513,22659.0,64895.0
+Medak,Rabi,2016,4127,Telangana,513,45504.0,187795.0
+Medak,Rabi,2017,3442,Telangana,513,32224.0,110915.0
+Medak,Rabi,2018,3218,Telangana,513,11881.0,38233.0
+Medak,Rabi,2019,3741,Telangana,513,31649.0,118399.0
+Medak,Rabi,2020,4996,Telangana,513,69279.0,346118.0
+Medak,Rabi,2021,3754,Telangana,513,57412.0,215525.0
+Medak,Rabi,2022,3326,Telangana,513,105357.0,350417.0
+Medak,Rabi,2023,3529,Telangana,513,106012.17,374068.35
+Medak,Rabi,2024,3300,Telangana,513,106204.89,350470.49
+Medchal Malkajgiri,Kharif,2016,2630,Telangana,700,1907.0,5015.0
+Medchal Malkajgiri,Kharif,2017,3304,Telangana,700,4844.0,16005.0
+Medchal Malkajgiri,Kharif,2018,4156,Telangana,700,4032.0,16757.0
+Medchal Malkajgiri,Kharif,2019,3929,Telangana,700,5139.0,20191.0
+Medchal Malkajgiri,Kharif,2020,2888,Telangana,700,6475.0,18700.0
+Medchal Malkajgiri,Kharif,2021,3655,Telangana,700,7457.0,27255.0
+Medchal Malkajgiri,Kharif,2022,3997,Telangana,700,7384.0,29514.0
+Medchal Malkajgiri,Kharif,2023,3849,Telangana,700,6978.22,26861.78
+Medchal Malkajgiri,Kharif,2024,3740,Telangana,700,6553.86,24513.08
+Medchal Malkajgiri,Rabi,2016,3887,Telangana,700,4522.0,17577.0
+Medchal Malkajgiri,Rabi,2017,3932,Telangana,700,4552.0,17898.0
+Medchal Malkajgiri,Rabi,2018,3362,Telangana,700,2702.0,9084.0
+Medchal Malkajgiri,Rabi,2019,3446,Telangana,700,3877.0,13360.0
+Medchal Malkajgiri,Rabi,2020,3857,Telangana,700,5501.0,21217.0
+Medchal Malkajgiri,Rabi,2021,3351,Telangana,700,1996.0,6689.0
+Medchal Malkajgiri,Rabi,2022,3608,Telangana,700,5644.0,20364.0
+Medchal Malkajgiri,Rabi,2023,3567,Telangana,700,5725.82,20424.2
+Medchal Malkajgiri,Rabi,2024,3880,Telangana,700,5609.33,21766.5
+Mulugu,Kharif,2018,3646,Telangana,720,35880.0,130818.0
+Mulugu,Kharif,2019,3420,Telangana,720,38066.0,130186.0
+Mulugu,Kharif,2020,2780,Telangana,720,40794.0,113410.0
+Mulugu,Kharif,2021,2993,Telangana,720,44793.0,134065.0
+Mulugu,Kharif,2022,3019,Telangana,720,40505.0,122285.0
+Mulugu,Kharif,2023,2761,Telangana,720,35434.12,97834.79
+Mulugu,Kharif,2024,2888,Telangana,720,35677.1,103042.43
+Mulugu,Rabi,2018,3324,Telangana,720,13416.0,44595.0
+Mulugu,Rabi,2019,3826,Telangana,720,16336.0,62502.0
+Mulugu,Rabi,2020,3502,Telangana,720,21605.0,75661.0
+Mulugu,Rabi,2021,3052,Telangana,720,6724.0,20522.0
+Mulugu,Rabi,2022,3376,Telangana,720,19777.0,66767.0
+Mulugu,Rabi,2023,2972,Telangana,720,20662.96,61407.64
+Mulugu,Rabi,2024,3040,Telangana,720,23497.09,71424.21
+Nagarkurnool,Kharif,2016,2789,Telangana,694,7727.0,21549.0
+Nagarkurnool,Kharif,2017,2185,Telangana,694,8272.0,18074.0
+Nagarkurnool,Kharif,2018,2377,Telangana,694,15792.0,37538.0
+Nagarkurnool,Kharif,2019,3329,Telangana,694,24324.0,80975.0
+Nagarkurnool,Kharif,2020,2678,Telangana,694,39868.0,106779.0
+Nagarkurnool,Kharif,2021,3100,Telangana,694,51528.0,159737.0
+Nagarkurnool,Kharif,2022,3302,Telangana,694,49811.0,164476.0
+Nagarkurnool,Kharif,2023,3440,Telangana,694,57979.51,199428.32
+Nagarkurnool,Kharif,2024,3330,Telangana,694,58634.92,195267.51
+Nagarkurnool,Rabi,2016,2332,Telangana,694,11482.0,26776.0
+Nagarkurnool,Rabi,2017,3171,Telangana,694,17634.0,55917.0
+Nagarkurnool,Rabi,2018,2659,Telangana,694,16758.0,44560.0
+Nagarkurnool,Rabi,2019,3459,Telangana,694,36066.0,124752.0
+Nagarkurnool,Rabi,2020,3363,Telangana,694,59787.0,201064.0
+Nagarkurnool,Rabi,2021,2909,Telangana,694,23507.0,68382.0
+Nagarkurnool,Rabi,2022,3483,Telangana,694,62949.0,219251.0
+Nagarkurnool,Rabi,2023,3178,Telangana,694,47263.76,150211.56
+Nagarkurnool,Rabi,2024,3897,Telangana,694,66330.21,258479.47
+Nalgonda,Kharif,2013,2842,Telangana,514,192185.0,546190.0
+Nalgonda,Kharif,2014,3098,Telangana,514,177458.0,549765.0
+Nalgonda,Kharif,2015,3051,Telangana,514,127904.0,390235.0
+Nalgonda,Kharif,2016,3369,Telangana,514,56261.0,189543.0
+Nalgonda,Kharif,2017,2679,Telangana,514,63661.0,170548.0
+Nalgonda,Kharif,2018,3107,Telangana,514,93564.0,290703.0
+Nalgonda,Kharif,2019,3449,Telangana,514,129052.0,445100.0
+Nalgonda,Kharif,2020,3351,Telangana,514,159756.0,535295.0
+Nalgonda,Kharif,2021,3439,Telangana,514,186997.0,643083.0
+Nalgonda,Kharif,2022,3352,Telangana,514,204092.0,684116.0
+Nalgonda,Kharif,2023,3708,Telangana,514,197128.2,730853.49
+Nalgonda,Kharif,2024,3544,Telangana,514,195400.65,692546.78
+Nalgonda,Rabi,2013,3270,Telangana,514,201558.0,659095.0
+Nalgonda,Rabi,2014,3369,Telangana,514,145917.0,491594.0
+Nalgonda,Rabi,2015,2714,Telangana,514,84826.0,230218.0
+Nalgonda,Rabi,2016,3510,Telangana,514,81289.0,285324.0
+Nalgonda,Rabi,2017,3166,Telangana,514,97074.0,307336.0
+Nalgonda,Rabi,2018,3291,Telangana,514,86191.0,283655.0
+Nalgonda,Rabi,2019,3441,Telangana,514,148819.0,512086.0
+Nalgonda,Rabi,2020,3679,Telangana,514,186197.0,685019.0
+Nalgonda,Rabi,2021,3232,Telangana,514,175239.0,566372.0
+Nalgonda,Rabi,2022,3719,Telangana,514,225262.0,837749.0
+Nalgonda,Rabi,2023,3438,Telangana,514,170348.37,585612.94
+Nalgonda,Rabi,2024,3481,Telangana,514,213319.11,742533.69
+Narayanpet,Kharif,2018,2438,Telangana,721,19629.0,47856.0
+Narayanpet,Kharif,2019,3169,Telangana,721,33896.0,107416.0
+Narayanpet,Kharif,2020,3165,Telangana,721,39674.0,125579.0
+Narayanpet,Kharif,2021,3185,Telangana,721,54320.0,173009.0
+Narayanpet,Kharif,2022,3349,Telangana,721,64317.0,215398.0
+Narayanpet,Kharif,2023,3474,Telangana,721,65402.36,227231.25
+Narayanpet,Kharif,2024,3595,Telangana,721,63893.66,229713.24
+Narayanpet,Rabi,2018,2592,Telangana,721,10892.0,28232.0
+Narayanpet,Rabi,2019,3367,Telangana,721,26102.0,87885.0
+Narayanpet,Rabi,2020,3297,Telangana,721,41124.0,135586.0
+Narayanpet,Rabi,2021,3473,Telangana,721,24776.0,86047.0
+Narayanpet,Rabi,2022,3357,Telangana,721,56603.0,190016.0
+Narayanpet,Rabi,2023,2932,Telangana,721,46659.68,136824.41
+Narayanpet,Rabi,2024,3436,Telangana,721,64482.97,221586.45
+Nirmal,Kharif,2016,3117,Telangana,680,20477.0,63822.0
+Nirmal,Kharif,2017,2383,Telangana,680,20313.0,48406.0
+Nirmal,Kharif,2018,3238,Telangana,680,26224.0,84913.0
+Nirmal,Kharif,2019,3649,Telangana,680,38778.0,141501.0
+Nirmal,Kharif,2020,2854,Telangana,680,43066.0,122913.0
+Nirmal,Kharif,2021,3195,Telangana,680,47691.0,152373.0
+Nirmal,Kharif,2022,3240,Telangana,680,50933.0,165023.0
+Nirmal,Kharif,2023,3319,Telangana,680,53489.72,177510.85
+Nirmal,Kharif,2024,3382,Telangana,680,52239.39,176685.58
+Nirmal,Rabi,2016,3025,Telangana,680,17116.0,51776.0
+Nirmal,Rabi,2017,3734,Telangana,680,15877.0,59285.0
+Nirmal,Rabi,2018,3449,Telangana,680,17119.0,59043.0
+Nirmal,Rabi,2019,3871,Telangana,680,40684.0,157488.0
+Nirmal,Rabi,2020,4057,Telangana,680,38411.0,155833.0
+Nirmal,Rabi,2021,3628,Telangana,680,23247.0,84340.0
+Nirmal,Rabi,2022,3412,Telangana,680,43565.0,148644.0
+Nirmal,Rabi,2023,3322,Telangana,680,46530.66,154586.83
+Nirmal,Rabi,2024,3667,Telangana,680,47876.85,175545.62
+Nizamabad,Kharif,2013,4085,Telangana,516,152303.0,622200.0
+Nizamabad,Kharif,2014,3597,Telangana,516,112427.0,404400.0
+Nizamabad,Kharif,2015,2595,Telangana,516,80451.0,208770.0
+Nizamabad,Kharif,2016,3944,Telangana,516,86923.0,342824.0
+Nizamabad,Kharif,2017,3515,Telangana,516,91750.0,322501.0
+Nizamabad,Kharif,2018,4204,Telangana,516,101266.0,425722.0
+Nizamabad,Kharif,2019,4151,Telangana,516,143238.0,594581.0
+Nizamabad,Kharif,2020,3553,Telangana,516,155850.0,553790.0
+Nizamabad,Kharif,2021,3784,Telangana,516,159166.0,602284.0
+Nizamabad,Kharif,2022,3995,Telangana,516,169235.0,676094.0
+Nizamabad,Kharif,2023,4153,Telangana,516,167095.33,693940.14
+Nizamabad,Kharif,2024,4286,Telangana,516,162451.88,696315.86
+Nizamabad,Rabi,2013,3889,Telangana,516,108509.0,421992.0
+Nizamabad,Rabi,2014,3802,Telangana,516,56845.0,216125.0
+Nizamabad,Rabi,2015,3073,Telangana,516,17578.0,54017.0
+Nizamabad,Rabi,2016,4160,Telangana,516,99099.0,412252.0
+Nizamabad,Rabi,2017,4063,Telangana,516,81531.0,331260.0
+Nizamabad,Rabi,2018,3964,Telangana,516,67088.0,265937.0
+Nizamabad,Rabi,2019,4033,Telangana,516,130653.0,526924.0
+Nizamabad,Rabi,2020,4218,Telangana,516,155989.0,657962.0
+Nizamabad,Rabi,2021,3991,Telangana,516,134574.0,537085.0
+Nizamabad,Rabi,2022,3890,Telangana,516,161805.0,629421.0
+Nizamabad,Rabi,2023,4291,Telangana,516,168519.11,723199.13
+Nizamabad,Rabi,2024,4338,Telangana,516,164858.57,715158.62
+Peddapalli,Kharif,2016,3789,Telangana,682,37754.0,143050.0
+Peddapalli,Kharif,2017,2918,Telangana,682,50069.0,146101.0
+Peddapalli,Kharif,2018,3998,Telangana,682,57805.0,231104.0
+Peddapalli,Kharif,2019,3833,Telangana,682,77960.0,298821.0
+Peddapalli,Kharif,2020,2837,Telangana,682,82999.0,235440.0
+Peddapalli,Kharif,2021,2973,Telangana,682,85426.0,253971.0
+Peddapalli,Kharif,2022,3481,Telangana,682,86696.0,301789.0
+Peddapalli,Kharif,2023,3729,Telangana,682,81759.47,304908.02
+Peddapalli,Kharif,2024,3459,Telangana,682,78248.63,270680.32
+Peddapalli,Rabi,2016,4365,Telangana,682,58685.0,256160.0
+Peddapalli,Rabi,2017,4088,Telangana,682,38596.0,157780.0
+Peddapalli,Rabi,2018,3895,Telangana,682,40312.0,157015.0
+Peddapalli,Rabi,2019,4079,Telangana,682,77967.0,318027.0
+Peddapalli,Rabi,2020,4147,Telangana,682,79962.0,331602.0
+Peddapalli,Rabi,2021,3786,Telangana,682,67679.0,256233.0
+Peddapalli,Rabi,2022,3850,Telangana,682,83904.0,323030.0
+Peddapalli,Rabi,2023,4124,Telangana,682,80510.52,332001.67
+Peddapalli,Rabi,2024,4087,Telangana,682,80440.65,328796.74
+Rajanna Sircilla,Kharif,2016,3789,Telangana,683,18093.0,68554.0
+Rajanna Sircilla,Kharif,2017,3103,Telangana,683,22724.0,70513.0
+Rajanna Sircilla,Kharif,2018,3700,Telangana,683,22978.0,85019.0
+Rajanna Sircilla,Kharif,2019,4341,Telangana,683,40746.0,176878.0
+Rajanna Sircilla,Kharif,2020,2995,Telangana,683,60223.0,180359.0
+Rajanna Sircilla,Kharif,2021,3598,Telangana,683,70135.0,252346.0
+Rajanna Sircilla,Kharif,2022,3569,Telangana,683,71799.0,256251.0
+Rajanna Sircilla,Kharif,2023,4322,Telangana,683,70847.98,306177.89
+Rajanna Sircilla,Kharif,2024,4104,Telangana,683,67781.79,278195.28
+Rajanna Sircilla,Rabi,2016,3986,Telangana,683,36173.0,144186.0
+Rajanna Sircilla,Rabi,2017,3234,Telangana,683,22901.0,74062.0
+Rajanna Sircilla,Rabi,2018,3524,Telangana,683,19023.0,67037.0
+Rajanna Sircilla,Rabi,2019,3950,Telangana,683,53823.0,212601.0
+Rajanna Sircilla,Rabi,2020,4055,Telangana,683,67650.0,274321.0
+Rajanna Sircilla,Rabi,2021,4316,Telangana,683,48112.0,207651.0
+Rajanna Sircilla,Rabi,2022,3687,Telangana,683,69204.0,255155.0
+Rajanna Sircilla,Rabi,2023,4313,Telangana,683,70848.14,305582.92
+Rajanna Sircilla,Rabi,2024,3749,Telangana,683,70502.68,264303.31
+Ranga Reddy,Kharif,2013,2318,Telangana,518,27054.0,62711.0
+Ranga Reddy,Kharif,2014,2535,Telangana,518,23817.0,60376.0
+Ranga Reddy,Kharif,2015,2594,Telangana,518,17116.0,44399.0
+Ranga Reddy,Kharif,2016,2630,Telangana,518,10508.0,27636.0
+Ranga Reddy,Kharif,2017,2486,Telangana,518,13256.0,32954.0
+Ranga Reddy,Kharif,2018,3091,Telangana,518,13475.0,41651.0
+Ranga Reddy,Kharif,2019,3300,Telangana,518,14396.0,47507.0
+Ranga Reddy,Kharif,2020,3040,Telangana,518,28847.0,87688.0
+Ranga Reddy,Kharif,2021,3395,Telangana,518,52784.0,179202.0
+Ranga Reddy,Kharif,2022,3559,Telangana,518,50786.0,180747.0
+Ranga Reddy,Kharif,2023,3622,Telangana,518,54736.83,198266.77
+Ranga Reddy,Kharif,2024,3326,Telangana,518,51759.82,172164.8
+Ranga Reddy,Rabi,2013,2233,Telangana,518,17986.0,40163.0
+Ranga Reddy,Rabi,2014,2787,Telangana,518,11065.0,30838.0
+Ranga Reddy,Rabi,2015,2373,Telangana,518,7167.0,17007.0
+Ranga Reddy,Rabi,2016,3087,Telangana,518,7903.0,24397.0
+Ranga Reddy,Rabi,2017,3117,Telangana,518,12099.0,37713.0
+Ranga Reddy,Rabi,2018,1923,Telangana,518,6552.0,12599.0
+Ranga Reddy,Rabi,2019,2753,Telangana,518,16222.0,44659.0
+Ranga Reddy,Rabi,2020,3689,Telangana,518,40215.0,148353.0
+Ranga Reddy,Rabi,2021,3145,Telangana,518,6573.0,20672.0
+Ranga Reddy,Rabi,2022,3693,Telangana,518,36605.0,135182.0
+Ranga Reddy,Rabi,2023,3495,Telangana,518,45611.53,159411.53
+Ranga Reddy,Rabi,2024,3439,Telangana,518,42635.07,146633.02
+Sangareddy,Kharif,2016,3062,Telangana,691,11530.0,35309.0
+Sangareddy,Kharif,2017,3165,Telangana,691,21040.0,66594.0
+Sangareddy,Kharif,2018,3030,Telangana,691,18058.0,54716.0
+Sangareddy,Kharif,2019,3884,Telangana,691,22020.0,85526.0
+Sangareddy,Kharif,2020,2953,Telangana,691,31655.0,93467.0
+Sangareddy,Kharif,2021,3793,Telangana,691,46045.0,174649.0
+Sangareddy,Kharif,2022,4120,Telangana,691,56729.0,233723.0
+Sangareddy,Kharif,2023,4037,Telangana,691,59166.82,238849.52
+Sangareddy,Kharif,2024,4268,Telangana,691,55938.82,238763.05
+Sangareddy,Rabi,2016,4650,Telangana,691,14876.0,69173.0
+Sangareddy,Rabi,2017,4446,Telangana,691,18317.0,81437.0
+Sangareddy,Rabi,2018,2733,Telangana,691,5968.0,16311.0
+Sangareddy,Rabi,2019,3134,Telangana,691,9494.0,29754.0
+Sangareddy,Rabi,2020,3709,Telangana,691,32972.0,122293.0
+Sangareddy,Rabi,2021,3481,Telangana,691,8777.0,30553.0
+Sangareddy,Rabi,2022,3412,Telangana,691,44318.0,151213.0
+Sangareddy,Rabi,2023,3477,Telangana,691,42166.03,146620.46
+Sangareddy,Rabi,2024,3781,Telangana,691,39380.5,148888.44
+Siddipet,Kharif,2016,3064,Telangana,692,22772.0,69773.0
+Siddipet,Kharif,2017,3281,Telangana,692,34495.0,113178.0
+Siddipet,Kharif,2018,3302,Telangana,692,34756.0,114764.0
+Siddipet,Kharif,2019,3741,Telangana,692,49501.0,185183.0
+Siddipet,Kharif,2020,3269,Telangana,692,91694.0,299779.0
+Siddipet,Kharif,2021,3460,Telangana,692,128351.0,444094.0
+Siddipet,Kharif,2022,3416,Telangana,692,148181.0,506186.0
+Siddipet,Kharif,2023,3563,Telangana,692,147977.8,527194.0
+Siddipet,Kharif,2024,3880,Telangana,692,140417.29,544855.98
+Siddipet,Rabi,2016,3874,Telangana,692,48653.0,188482.0
+Siddipet,Rabi,2017,3744,Telangana,692,45375.0,169884.0
+Siddipet,Rabi,2018,2390,Telangana,692,29250.0,69908.0
+Siddipet,Rabi,2019,3795,Telangana,692,65196.0,247419.0
+Siddipet,Rabi,2020,4263,Telangana,692,111270.0,474344.0
+Siddipet,Rabi,2021,4182,Telangana,692,98592.0,412312.0
+Siddipet,Rabi,2022,3036,Telangana,692,141107.0,428401.0
+Siddipet,Rabi,2023,3575,Telangana,692,142587.4,509740.1
+Siddipet,Rabi,2024,3802,Telangana,692,140615.93,534628.74
+Suryapet,Kharif,2016,3369,Telangana,696,67784.0,228364.0
+Suryapet,Kharif,2017,3423,Telangana,696,67674.0,231648.0
+Suryapet,Kharif,2018,3313,Telangana,696,93032.0,308215.0
+Suryapet,Kharif,2019,3532,Telangana,696,127779.0,451315.0
+Suryapet,Kharif,2020,3168,Telangana,696,162517.0,514819.0
+Suryapet,Kharif,2021,3289,Telangana,696,190170.0,625469.0
+Suryapet,Kharif,2022,3529,Telangana,696,191050.0,674215.0
+Suryapet,Kharif,2023,3525,Telangana,696,174346.5,614563.74
+Suryapet,Kharif,2024,3604,Telangana,696,180705.1,651305.26
+Suryapet,Rabi,2016,3688,Telangana,696,73140.0,269740.0
+Suryapet,Rabi,2017,3741,Telangana,696,87908.0,328864.0
+Suryapet,Rabi,2018,3603,Telangana,696,82472.0,297147.0
+Suryapet,Rabi,2019,3628,Telangana,696,152048.0,551630.0
+Suryapet,Rabi,2020,3835,Telangana,696,174690.0,669936.0
+Suryapet,Rabi,2021,3244,Telangana,696,177233.0,574944.0
+Suryapet,Rabi,2022,3541,Telangana,696,193503.0,685194.0
+Suryapet,Rabi,2023,3386,Telangana,696,155437.24,526374.68
+Suryapet,Rabi,2024,3503,Telangana,696,191380.75,670427.81
+Vikarabad,Kharif,2016,2630,Telangana,698,12082.0,31776.0
+Vikarabad,Kharif,2017,2476,Telangana,698,8845.0,21900.0
+Vikarabad,Kharif,2018,2958,Telangana,698,10207.0,30192.0
+Vikarabad,Kharif,2019,3187,Telangana,698,11445.0,36475.0
+Vikarabad,Kharif,2020,2911,Telangana,698,30422.0,88553.0
+Vikarabad,Kharif,2021,2916,Telangana,698,46773.0,136390.0
+Vikarabad,Kharif,2022,3262,Telangana,698,54587.0,178063.0
+Vikarabad,Kharif,2023,2820,Telangana,698,53038.33,149545.17
+Vikarabad,Kharif,2024,3077,Telangana,698,47771.35,147002.4
+Vikarabad,Rabi,2016,2648,Telangana,698,8397.0,22235.0
+Vikarabad,Rabi,2017,3302,Telangana,698,10641.0,35137.0
+Vikarabad,Rabi,2018,2845,Telangana,698,4954.0,14094.0
+Vikarabad,Rabi,2019,3552,Telangana,698,13303.0,47252.0
+Vikarabad,Rabi,2020,3012,Telangana,698,28360.0,85420.0
+Vikarabad,Rabi,2021,2989,Telangana,698,6923.0,20693.0
+Vikarabad,Rabi,2022,3217,Telangana,698,36623.0,117816.0
+Vikarabad,Rabi,2023,2986,Telangana,698,37483.36,111913.67
+Vikarabad,Rabi,2024,3277,Telangana,698,40314.59,132099.96
+Wanaparthy,Kharif,2016,2796,Telangana,693,31578.0,88281.0
+Wanaparthy,Kharif,2017,2021,Telangana,693,34025.0,68751.0
+Wanaparthy,Kharif,2018,2995,Telangana,693,39617.0,118653.0
+Wanaparthy,Kharif,2019,3293,Telangana,693,55423.0,182508.0
+Wanaparthy,Kharif,2020,2637,Telangana,693,72108.0,190133.0
+Wanaparthy,Kharif,2021,3603,Telangana,693,73746.0,265707.0
+Wanaparthy,Kharif,2022,3695,Telangana,693,74092.0,273770.0
+Wanaparthy,Kharif,2023,3762,Telangana,693,73308.44,275791.45
+Wanaparthy,Kharif,2024,3564,Telangana,693,72956.76,260035.48
+Wanaparthy,Rabi,2016,2878,Telangana,693,14064.0,40476.0
+Wanaparthy,Rabi,2017,2817,Telangana,693,21826.0,61484.0
+Wanaparthy,Rabi,2018,2818,Telangana,693,19105.0,53838.0
+Wanaparthy,Rabi,2019,3321,Telangana,693,46626.0,154845.0
+Wanaparthy,Rabi,2020,3778,Telangana,693,58935.0,222656.0
+Wanaparthy,Rabi,2021,3243,Telangana,693,18146.0,58847.0
+Wanaparthy,Rabi,2022,3315,Telangana,693,66100.0,219122.0
+Wanaparthy,Rabi,2023,3384,Telangana,693,39330.63,133112.11
+Wanaparthy,Rabi,2024,3344,Telangana,693,68636.4,229550.96
+Warangal,Kharif,2013,3148,Telangana,522,159311.0,501478.0
+Warangal,Kharif,2014,2953,Telangana,522,95515.0,282059.0
+Warangal,Kharif,2015,3165,Telangana,522,127156.0,402403.0
+Warangal,Kharif,2016,3436,Telangana,522,30358.0,104310.0
+Warangal,Kharif,2017,2476,Telangana,522,36097.0,89376.0
+Warangal,Kharif,2018,3343,Telangana,522,38187.0,127659.0
+Warangal,Kharif,2019,3432,Telangana,522,42972.0,147480.0
+Warangal,Kharif,2020,2837,Telangana,522,51264.0,145423.0
+Warangal,Kharif,2021,3128,Telangana,522,54190.0,169506.0
+Warangal,Kharif,2022,3280,Telangana,522,54759.0,179610.0
+Warangal,Kharif,2023,3520,Telangana,522,52698.82,185499.61
+Warangal,Kharif,2024,3502,Telangana,522,48804.14,170923.66
+Warangal,Rabi,2013,3130,Telangana,522,95542.0,299046.0
+Warangal,Rabi,2014,3342,Telangana,522,46492.0,155376.0
+Warangal,Rabi,2015,3163,Telangana,522,53917.0,170539.0
+Warangal,Rabi,2016,3980,Telangana,522,26492.0,105438.0
+Warangal,Rabi,2017,3234,Telangana,522,17903.0,57898.0
+Warangal,Rabi,2018,3448,Telangana,522,16052.0,55347.0
+Warangal,Rabi,2019,3782,Telangana,522,36696.0,138784.0
+Warangal,Rabi,2020,4026,Telangana,522,47911.0,192890.0
+Warangal,Rabi,2021,3240,Telangana,522,23518.0,76198.0
+Warangal,Rabi,2022,3536,Telangana,522,45564.0,161114.0
+Warangal,Rabi,2023,3557,Telangana,522,42296.05,150454.03
+Warangal,Rabi,2024,3455,Telangana,522,42680.77,147450.87
+Yadadri Bhuvanagiri,Kharif,2016,3369,Telangana,697,32083.0,108088.0
+Yadadri Bhuvanagiri,Kharif,2017,3310,Telangana,697,51081.0,169078.0
+Yadadri Bhuvanagiri,Kharif,2018,3379,Telangana,697,47562.0,160712.0
+Yadadri Bhuvanagiri,Kharif,2019,3758,Telangana,697,52183.0,196104.0
+Yadadri Bhuvanagiri,Kharif,2020,2829,Telangana,697,82602.0,233716.0
+Yadadri Bhuvanagiri,Kharif,2021,3277,Telangana,697,113310.0,371317.0
+Yadadri Bhuvanagiri,Kharif,2022,3448,Telangana,697,120942.0,417008.0
+Yadadri Bhuvanagiri,Kharif,2023,3586,Telangana,697,119323.22,427948.72
+Yadadri Bhuvanagiri,Kharif,2024,3686,Telangana,697,107289.94,395497.5
+Yadadri Bhuvanagiri,Rabi,2016,3838,Telangana,697,45693.0,175370.0
+Yadadri Bhuvanagiri,Rabi,2017,3621,Telangana,697,47849.0,173261.0
+Yadadri Bhuvanagiri,Rabi,2018,3526,Telangana,697,39128.0,137965.0
+Yadadri Bhuvanagiri,Rabi,2019,3552,Telangana,697,80400.0,285581.0
+Yadadri Bhuvanagiri,Rabi,2020,3588,Telangana,697,99697.0,357713.0
+Yadadri Bhuvanagiri,Rabi,2021,3368,Telangana,697,57112.0,192353.0
+Yadadri Bhuvanagiri,Rabi,2022,3508,Telangana,697,117706.0,412913.0
+Yadadri Bhuvanagiri,Rabi,2023,3465,Telangana,697,118947.02,412195.83
+Yadadri Bhuvanagiri,Rabi,2024,3693,Telangana,697,110731.58,408901.67
