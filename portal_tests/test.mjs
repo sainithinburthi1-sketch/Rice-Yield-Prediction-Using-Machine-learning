@@ -6,7 +6,7 @@ const read = name => fs.readFileSync(new URL('../docs/'+name,import.meta.url),'u
 const model=JSON.parse(read('model.json')),cases=JSON.parse(read('scenarios.json'));
 for(const [i,c] of cases.entries())test('Python/JS parity scenario '+i,()=>{assert.ok(Math.abs(infer(model,c.features)-c.expected)<0.001);const r=demoResult(model,c.features,'test');assert.equal(r.mode,'demo');assert.equal(r.data_sources.soil,'simulated');assert.ok(r.confidence_interval.low<=r.yield_quintals_per_acre);assert.ok(r.confidence_interval.high>=r.yield_quintals_per_acre);});
 test('missing feature rejected',()=>assert.throws(()=>infer(model,{})));
-test('regional CSV count',()=>assert.equal(read('punjab_district_yield.csv').trim().split(/\r?\n/).length-1,426));
+test('regional CSV count',()=>assert.equal(read('telangana_district_yield.csv').trim().split(/\r?\n/).length-1,299));
 
 import {estimate} from '../docs/measured.js';
 const measured=JSON.parse(read('harvest.json'));
@@ -22,4 +22,18 @@ for(const [name,m] of Object.entries(measured)){
 test('all district examples in domain',()=>{
   for(const row of Object.values(JSON.parse(read('examples.json'))))
     assert.ok(estimate(measured.district,row.slice(1)).yieldKg>0);
+});
+test('Telangana only, separate seasons and measured history',()=>{
+  const rows=read('telangana_district_yield.csv').trim().split(/\r?\n/).slice(1);
+  const data=new Map();
+  for(const row of rows){
+    const [district,season,year,value,state]=row.split(',');
+    assert.equal(state,'Telangana');
+    assert.ok(['Kharif','Rabi'].includes(season));
+    assert.ok(!['Daman','Dadra And Nagar Haveli'].includes(district));
+    data.set([state,district,season,year].join(' / '),Number(value));
+  }
+  assert.equal(data.size,299);
+  for(const [name,[end,...values]] of Object.entries(JSON.parse(read('examples.json'))))
+    values.forEach((v,i)=>assert.equal(v,data.get(name+' / '+(end-2+i))));
 });

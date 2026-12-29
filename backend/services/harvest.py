@@ -16,7 +16,7 @@ class Harvest(BaseModel):
     inputs: list[float] = Field(
         min_length=1,
         max_length=3,
-        description="Last three consecutive district yields oldest first (kg/ha), or one trial height (cm)",
+        description="Last three Telangana yields from consecutive years in the same season oldest first (kg/ha), or one trial height (cm)",
     )
 
 
@@ -33,6 +33,7 @@ def harvest(request: Harvest):
     estimate = m["base"] + sum(effects)
     return dict(
         model=request.model,
+        region=m.get("state","Indian rice trials"),
         training_source="reported_district"
         if request.model == "district"
         else "experimental_grain_yield",

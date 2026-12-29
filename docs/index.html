@@ -15,18 +15,17 @@
       </nav>
     </header>
     <main>
-      <p class="label">INDIA &nbsp; / &nbsp; RICE YIELD RESEARCH</p>
+      <p class="label">TELANGANA &nbsp; / &nbsp; RICE YIELD RESEARCH</p>
       <h1>Plan the next harvest.</h1>
       <p>
-        Explore models trained on reported district harvests and measured rice
-        trials. Research use only.
+        Forecast Telangana rice yields using reported Kharif and Rabi harvests from 2013–14 to 2019–20. Plant-height models use separate Indian trials. Research use only. <a href="telangana_district_yield.csv" download>Download Telangana data</a>.
       </p>
       <div class="layout">
         <section>
           <form id="forecast">
             <label for="model">Forecast method</label>
             <select id="model">
-              <option value="district">District · next season</option>
+              <option value="district">Telangana district · next season</option>
               <option value="30">Plant height · day 30</option>
               <option value="60">Plant height · day 60</option>
               <option value="90">Plant height · day 90</option>
@@ -83,6 +82,6 @@
         the <a href="lab.html">separate synthetic model lab</a>.
       </footer>
     </main>
-    <script type="module" src="forecast.js"></script>
+    <script type="module" src="forecast.js?tg=1"></script>
   </body>
 </html>

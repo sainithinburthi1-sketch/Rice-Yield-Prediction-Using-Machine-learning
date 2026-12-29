@@ -8,22 +8,20 @@ The homepage and POST /harvest use frozen Ridge models. No generated yield enter
 
 ### District forecast
 
-[India Agriculture Crop Production](https://www.kaggle.com/datasets/pyatakov/india-agriculture-crop-production) is a third-party compilation of Indian crop statistics. [Official APY catalog](https://data.gov.in/catalog/district-wise-season-wise-crop-production-statistics-0). The compilation has not been independently audited. Keep rice with at least 100 hectares, valid tonnes and hectares and yields above zero through 12,000 kg/ha. Divide tonnes by hectares and multiply by 1,000. Use Kharif for Telangana, Andhra Pradesh, Tamil Nadu, Karnataka, Odisha and Punjab, and Winter for West Bengal. Use historical state labels as recorded. District boundaries change and the examples can refer to older districts.
+[India Agriculture Crop Production](https://www.kaggle.com/datasets/pyatakov/india-agriculture-crop-production) is a third-party compilation of Indian crop statistics. [Official APY catalog](https://data.gov.in/catalog/district-wise-season-wise-crop-production-statistics-0). The compilation has not been independently audited. Use Telangana rice only, Kharif and Rabi separately, 2013–14 through 2019–20. Exclude Daman and Dadra and Nagar Haveli rows mislabeled Telangana. Require 100+ hectares and positive yields up to 12,000 kg/ha. Divide tonnes by hectares and multiply by 1,000. Retain historical names as recorded. The 299 records have 34 distinct district labels, which do not necessarily represent current boundaries. Reorganization can change yields even when a name is unchanged.
 
-The three input years must immediately precede the target season. Each forecast uses only past reported yields, including preceding test years as they become available. This assumes reports are published in time. No current area or production enters prediction. The 2,149 complete windows cover 155 state/district pairs. Fit through 2013 (1,530), calibrate 2014–16 (340), test 2017–19 (279). Examples are the latest available three consecutive years per district within training bounds. They are historical examples, not current harvest reports.
+Use three prior consecutive years of the same district and season. Only 106 complete windows across 28 district labels qualify. Fit on 34 windows with target years 2016–17 and 2017–18, calibrate on 17 in 2018–19, and evaluate on 55 in 2019–20. Both seasons of a district stay together for geographic validation. The 37 presets use 2017–19 start years within training bounds to illustrate a 2020–21 forecast. No recent yields are implied.
 
 | Method | Test MAE kg/ha |
 |---|---:|
-| Training mean | 680.53 |
-| Previous season | 371.37 |
-| Ridge (served) | 322.65 |
-| XGBoost | 329.43 |
-| LightGBM | 328.30 |
-| CatBoost | 318.24 |
+| Training mean | 419.09 |
+| Previous year | 438.12 |
+| Ridge (served) | 386.63 |
+| XGBoost | 458.62 |
+| LightGBM | 419.09 |
+| CatBoost | 429.95 |
 
-The preselected linear model runs in both the browser and API and supports exact interventional linear SHAP. Each input contribution equals the coefficient times its difference from the training mean. The lags are correlated, so these explanations cannot establish cause. CatBoost scored slightly better. This exploratory comparison used the same test records and should be confirmed on fresh data before changing models.
-
-On the original 72 Punjab records (2021–24), rolling Ridge MAE was 245.41 versus 252.36 for the previous year and 305.33 for the original regional model. Fixed 2017 and 2020 district yields scored 203.33 and 218.61. The new model does not beat every baseline. The Punjab comparison was already examined during development and uses a separate data source.
+Ridge test R² is −0.4437. It improves on the previous year but performs poorly relative to the held-out mean. Small samples and changing district boundaries limit generalization. Linear SHAP contributions equal each coefficient times the difference from the training mean. They are associations only.
 
 ### Rice trials
 
@@ -39,7 +37,7 @@ Fit before 2008, calibrate 2008–12, test 2013–20. Each row below represents 
 | 60 | 138 / 52 / 79 | 1176.72 | 1324.73 | 1156.81 |
 | 90 | 140 / 44 / 73 | 1472.97 | 1785.96 | 1472.35 |
 
-Geographic evaluation refits across five folds grouped by site code or state/district, retaining the temporal cutoffs. District geographic MAE was 322.47 kg/ha. Site holdouts do not control for all geographic overlap. Trial test coverage was 100% for very broad ranges, district coverage was 99.3%. Coverage is not prediction accuracy. Trial performance is weak, especially at day 30. Inputs beyond the training range are rejected. Validation errors above include all held-out rows, even those beyond the interactive bounds.
+Geographic evaluation refits across five folds grouped by site code or state/district, retaining the temporal cutoffs. District geographic MAE was 365.48 kg/ha. Site holdouts do not control for all geographic overlap. Trial test coverage was 100% for very broad ranges, district coverage was 87.3%. Coverage is not prediction accuracy. Trial performance is weak, especially at day 30. Inputs beyond the training range are rejected. Validation errors above include all held-out rows, even those beyond the interactive bounds.
 
 ## Reproduce
 
@@ -49,7 +47,9 @@ Download the Kaggle ZIP without extracting it. The trainer checks the CSV hash. 
 git clone https://github.com/KNR8070/Indian_Rice_cropdata-.git trials
 git -C trials checkout de1920f2c437e94245b406b986f78f8b2a324146
 pip install -r backend/requirements.txt openpyxl==3.1.5 xgboost-cpu==3.5.0 lightgbm==4.7.0 catboost==1.2.10
-python backend/models/harvest.py /path/to/archive.zip trials
+cd backend
+python -m models.harvest /path/to/archive.zip ../trials
+cd ..
 node --test portal_tests/test.mjs
 cd backend
 python -m unittest discover -s tests

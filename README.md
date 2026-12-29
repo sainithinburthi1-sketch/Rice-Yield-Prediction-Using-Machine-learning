@@ -2,19 +2,14 @@
 
 [Open the live portal](https://sainithinburthi1-sketch.github.io/Rice-Yield-Prediction-Using-Machine-learning/) · [Data, metrics, limitations and retraining](HARVEST.md)
 
-The default portal uses reported district harvests across seven states and separate experimental rice yield measurements at three growth stages. Browser inference and the FastAPI POST /harvest route share the same measured-data coefficients. District test MAE was 322.65 kg/ha versus 371.37 for the previous season. Trial estimates have much larger errors and are experimental.
+The default district model uses only Telangana Kharif and Rabi harvests. [Download the 299 records](backend/data/telangana_district_yield.csv). The plant-height models use separate Indian trials. The satellite lab remains experimental.
 
-## Legacy satellite lab and Punjab benchmark
-
-The following documentation applies to [the separate satellite lab](https://sainithinburthi1-sketch.github.io/Rice-Yield-Prediction-Using-Machine-learning/lab.html), the local React client and the original /predict API.
+## Satellite lab and Telangana research
 
 A precision-agriculture research prototype with a map-based interface, crop-field
 polygon drawing, satellite, weather and soil features, and a regression pipeline.
 
-**Two separate models:** The field application starts with an explicitly synthetic
-training model. A second, independently evaluated research benchmark uses reported
-Punjab district harvests and historical MODIS/MERRA-2 observations. Regional
-evaluation does not establish the accuracy of individual-field estimates.
+The synthetic field model is separate from the measured Telangana district model.
 
 ## RiceSense web portal
 
@@ -112,33 +107,9 @@ credentials securely into the backend container, with the path stored in
 GEE_SERVICE_ACCOUNT_KEY. A registered Earth Engine project and internet access are required.
 SoilGrids and Open-Meteo availability is external to this project.
 
-## Actual reported yield benchmark — Punjab
+## Telangana district evaluation
 
-The checked-in `backend/data/punjab_district_yield.csv` is a derived, attributed public
-dataset of 426 district-year records, 2000–2024. Reported government APY harvest
-yields are joined to published historical MERRA-2 and MODIS features. See
-[data provenance](backend/data/README.md).
-
-```bash
-cd backend
-python -m models.train_regional_model
-```
-
-Train on 2000–2015; select model on 2016–2017; refit through 2017; calibrate on
-2018–2020; test on 2021–2024 (72 records). Ridge, Random Forest and MLP are compared
-on selection MAE. The selected Ridge model's held-out results:
-
-| Metric | Selected Ridge | Mean-yield baseline |
-|---|---:|---:|
-| MAE (kg/ha) | 305.33 | 642.21 |
-| RMSE (kg/ha) | 374.73 | 738.16 |
-| R² | 0.5752 | -0.6482 |
-
-A nominal 90% absolute-residual interval had **87.5% empirical coverage** on the test
-records. Results may vary with dependency versions and dataset revisions. Full
-metrics: [regional_metrics.json](backend/data/regional_metrics.json).
-This is retrospective, Punjab-only, district-level research; no geographic holdout
-or individual-field validation. It is deliberately not loaded by the field API.
+From backend run `python -m models.train_regional_model` to train from the checked-in CSV. Add `--compare` with the optional packages in [HARVEST.md](HARVEST.md) to compare boosted trees. On 55 observations in 2019–20, Ridge MAE was 386.63 kg/ha versus 438.12 for the previous year. R² was −0.4437, so use the model for research only.
 
 ## Field model: real-data training workflow
 

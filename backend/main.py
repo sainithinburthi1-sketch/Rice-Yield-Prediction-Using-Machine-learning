@@ -69,7 +69,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="Rice Yield Forecasting API",
     description="Retrospective rice yield estimation prototype with explicit data provenance.",
-    version="3.0.0",
+    version="3.1.0",
     lifespan=lifespan,
 )
 
@@ -303,7 +303,7 @@ async def get_example_locations():
     """Return example Indian rice-growing locations for demo."""
     return {
         "locations": [
-            {"name": "Punjab (Ludhiana)", "lat": 30.90, "lon": 75.85, "avg_yield_q_acre": 42.0},
+            {"name": "Telangana (Karimnagar)", "lat": 18.44, "lon": 79.13, "avg_yield_q_acre": 13.6},
             {"name": "West Bengal (Hooghly)", "lat": 22.90, "lon": 88.39, "avg_yield_q_acre": 28.0},
             {"name": "Andhra Pradesh (Krishna)", "lat": 16.57, "lon": 80.36, "avg_yield_q_acre": 32.0},
             {"name": "Odisha (Cuttack)", "lat": 20.46, "lon": 85.88, "avg_yield_q_acre": 16.0},

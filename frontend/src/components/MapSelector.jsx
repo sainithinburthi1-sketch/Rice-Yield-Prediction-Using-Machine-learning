@@ -35,7 +35,7 @@ const EXAMPLE_ICON = new L.Icon({
 });
 
 const EXAMPLE_LOCATIONS = [
-  { name: 'Punjab (Ludhiana)', lat: 30.90, lon: 75.85, avg: 42.0 },
+  { name: 'Telangana (Karimnagar)', lat: 18.44, lon: 79.13, avg: 13.6 },
   { name: 'West Bengal', lat: 22.90, lon: 88.39, avg: 28.0 },
   { name: 'Andhra Pradesh', lat: 16.57, lon: 80.36, avg: 32.0 },
   { name: 'Tamil Nadu', lat: 10.79, lon: 79.14, avg: 36.0 },

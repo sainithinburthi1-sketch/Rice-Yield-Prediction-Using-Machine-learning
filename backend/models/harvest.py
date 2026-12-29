@@ -1,13 +1,9 @@
 """Train portable measured-yield models. See HARVEST.md for provenance."""
 
-import csv
-import hashlib
 import json
 from pathlib import Path
 import re
 import sys
-from collections import defaultdict
-from zipfile import ZipFile
 
 import numpy as np
 from sklearn.linear_model import Ridge
@@ -16,47 +12,6 @@ from sklearn.model_selection import GroupKFold
 from sklearn.preprocessing import StandardScaler
 
 ROOT = Path(__file__).resolve().parents[1]
-STATES = [
-    "Telangana",
-    "Andhra Pradesh",
-    "Tamil Nadu",
-    "Karnataka",
-    "Odisha",
-    "West Bengal",
-    "Punjab",
-]
-
-
-def districts(archive):
-    data = defaultdict(dict)
-    with ZipFile(archive) as z:
-        raw = z.read("India Agriculture Crop Production.csv")
-    if (
-        hashlib.sha256(raw).hexdigest()
-        != "437dc5892007c29b29aacea843729e53c8e84904a8ada7116e83ec92a83e4e11"
-    ):
-        raise ValueError("Unexpected source version")
-    for r in csv.DictReader(raw.decode().splitlines()):
-        state = r["State"]
-        if (
-            state not in STATES
-            or r["Crop"] != "Rice"
-            or r["Season"] != ("Winter" if state == "West Bengal" else "Kharif")
-        ):
-            continue
-        if r["Area Units"] != "Hectare" or r["Production Units"] != "Tonnes":
-            continue
-        year = int(r["Year"][:4])
-        area = float(r["Area"] or 0)
-        if year > 2019 or area < 100:
-            continue
-        value = 1000 * float(r["Production"] or 0) / area
-        if 0 < value <= 12000:
-            key = state + " / " + r["District"].title()
-            if year in data[key]:
-                raise ValueError("duplicate district-year")
-            data[key][year] = value
-    return data
 
 
 def lags(data):
@@ -141,7 +96,7 @@ def train(rows, first_test, calibration, compare=False):
     error = np.abs(pred - y)
     radius = float(np.quantile(error[cal], 0.9, method="higher"))
     held = []
-    for tr, te in GroupKFold(5).split(X, y, groups):
+    for tr, te in GroupKFold(5).split(X, y, [k.split(" / ")[0] for k in groups]):
         tr = tr[fit[tr]]
         te = te[test[te]]
         if len(te):
@@ -190,40 +145,11 @@ def train(rows, first_test, calibration, compare=False):
 
 
 if __name__ == "__main__":
-    d = districts(sys.argv[1])
-    out = {"district": train(lags(d), 2017, 2014, True)}
-    print(
-        {s: sum(len(v) for k, v in d.items() if k.startswith(s + " /")) for s in STATES}
-    )
-    examples = {}
-    for k, series in sorted(d.items()):
-        end = max(series)
-        if all(end - i in series for i in range(3)):
-            examples[k] = [end, *[round(series[end - i], 1) for i in (2, 1, 0)]]
-    m = out["district"]
-    examples = {
-        k: v
-        for k, v in examples.items()
-        if all(lo <= x <= hi for lo, x, hi in zip(m["low"], v[1:], m["high"]))
-    }
-    (ROOT.parent / "docs" / "examples.json").write_text(
-        json.dumps(examples, indent=2) + "\n"
-    )
-    punjab = defaultdict(dict)
-    with open(ROOT / "data/punjab_district_yield.csv") as handle:
-        for row in csv.DictReader(handle):
-            punjab[row["district"]][int(row["harvest_year"])] = float(
-                row["yield_kg_ha"]
-            )
-    a = np.array([r[2:] for r in lags(punjab) if r[0] >= 2021])
-    m = out["district"]
-    print(
-        "Punjab diagnostic",
-        len(a),
-        mean_absolute_error(
-            a[:, -1], m["base"] + (a[:, :3] - m["means"]) @ m["weights"]
-        ),
-    )
+    from models.prepare_regional_data import prepare
+    from models.train_regional_model import regional
+
+    prepare(sys.argv[1])
+    out = {"district": regional(True)}
     records = list(trials(sys.argv[2]))
     for day in (30, 60, 90):
         rows = sorted(set(r for t, r in records if t == day))

@@ -1,90 +1,77 @@
-"""Research benchmark on reported Punjab district harvests, not a field-level model."""
-import csv
-import json
-from pathlib import Path
+"""Telangana-only evaluation. Fit on prior yields for the same district and season."""
+
+import csv, json
+from collections import defaultdict
 import numpy as np
-from sklearn.compose import ColumnTransformer
-from sklearn.ensemble import RandomForestRegressor
-from sklearn.linear_model import Ridge
-from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
-from sklearn.neural_network import MLPRegressor
-from sklearn.pipeline import make_pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
-from sklearn.dummy import DummyRegressor
-from threadpoolctl import threadpool_limits
-import joblib
-
-ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "data/punjab_district_yield.csv"
+from sklearn.metrics import r2_score
+from models.harvest import train, lags, ROOT
+from models.prepare_regional_data import FILE
 
 
-def metrics(actual, predicted):
-    return {"mae_kg_ha": round(float(mean_absolute_error(actual, predicted)), 2),
-            "rmse_kg_ha": round(float(np.sqrt(mean_squared_error(actual, predicted))), 2),
-            "r2": round(float(r2_score(actual, predicted)), 4)}
+def regional(compare=False):
+    d = defaultdict(dict)
+    districts = set()
+    with open(ROOT / "data" / FILE) as f:
+        for r in csv.DictReader(f):
+            if r["state"] != "Telangana":
+                raise ValueError("Unexpected state")
+            districts.add(r["district"])
+            key = r["district"] + " / " + r["season"]
+            year = int(r["start_year"])
+            if year in d[key]:
+                raise ValueError("Duplicate year")
+            d[key][year] = float(r["yield_kg_ha"])
+    rows = lags(d)
+    m = train(rows, 2019, 2018, compare)
+    m["state"] = "Telangana"
+    m["metrics"]["series"] = m["metrics"].pop("sites")
+    m["metrics"]["districts"] = len({k.split(" / ")[0] for _, k, *_ in rows})
+    x = np.array([r[2:] for r in rows if r[0] == 2019])
+    y = x[:, -1]
+    pred = m["base"] + (x[:, :3] - m["means"]) @ m["weights"]
 
+    def score(p):
+        return dict(
+            mae_kg_ha=round(float(np.mean(abs(y - p))), 2),
+            rmse_kg_ha=round(float(np.mean((y - p) ** 2) ** 0.5), 2),
+            r2=round(float(r2_score(y, p)), 4),
+        )
 
-def run():
-    with DATA.open(newline="", encoding="utf-8") as handle:
-        records = list(csv.DictReader(handle))
-    numeric = [k for k in records[0] if k not in ("district", "yield_kg_ha")]
-    keys = [(r["district"], r["harvest_year"]) for r in records]
-    if len(keys) != len(set(keys)):
-        raise ValueError("Duplicate district-year records")
-    X = np.array([[r["district"], *[float(r[k]) for k in numeric]] for r in records], dtype=object)
-    y = np.array([float(r["yield_kg_ha"]) for r in records])
-    year = np.array([int(r["harvest_year"]) for r in records])
-    train = year <= 2015
-    select = (year >= 2016) & (year <= 2017)
-    cal = (year >= 2018) & (year <= 2020)
-    test = year >= 2021
-    estimators = {
-        "Ridge": Ridge(alpha=10),
-        "RandomForest": RandomForestRegressor(n_estimators=150, min_samples_leaf=4, random_state=42),
-        "MLPRegressor": MLPRegressor(hidden_layer_sizes=(64,32), max_iter=600, random_state=42,
-                                     early_stopping=True, learning_rate_init=.003),
-    }
-    # Standardize the target as well for the neural network.
-    from sklearn.compose import TransformedTargetRegressor
-    validation = {}
-    models = {}
-    with threadpool_limits(limits=2):
-        for name, estimator in estimators.items():
-            prep = ColumnTransformer([("district", OneHotEncoder(handle_unknown="ignore", sparse_output=False), [0]),
-                                     ("features", StandardScaler(), list(range(1, X.shape[1])))])
-            pipe = TransformedTargetRegressor(regressor=make_pipeline(prep, estimator), transformer=StandardScaler())
-            pipe.fit(X[train], y[train])
-            validation[name] = metrics(y[select], pipe.predict(X[select]))
-            models[name] = pipe
-        winner = min(validation, key=lambda name: validation[name]["mae_kg_ha"])
-        pipeline = models[winner]
-        pipeline.fit(X[train | select], y[train | select])
-        baseline = DummyRegressor(strategy="mean").fit(X[train | select], y[train | select])
-        pred = pipeline.predict(X[test])
-        residuals = np.abs(y[cal] - pipeline.predict(X[cal]))
-        rank = min(len(residuals), int(np.ceil((len(residuals)+1)*.90)))
-        radius = float(np.sort(residuals)[rank-1])
-    report = {
-        "scope": "Punjab district-year retrospective research benchmark; never used by field API",
-        "source": "Reported APY harvest yield joined to publicly published MERRA-2 weather and MODIS vegetation features",
-        "records": len(records), "districts": len(set(r["district"] for r in records)),
-        "partitions": {"fit_2000_2015": int(train.sum()), "selection_2016_2017": int(select.sum()),
-                       "calibration_2018_2020": int(cal.sum()), "test_2021_2024": int(test.sum())},
-        "selection_metrics": validation, "selected_model": winner,
-        "test_metrics": metrics(y[test], pred),
-        "mean_baseline_test_metrics": metrics(y[test], baseline.predict(X[test])),
-        "interval_90_nominal": {"radius_kg_ha": round(radius, 2),
-                                "test_coverage": round(float(np.mean(np.abs(y[test]-pred)<=radius)), 4)},
-        "features": ["district", *numeric],
-        "limitations": ["District averages, not field measurements", "Only Punjab; no geographic holdout",
-                        "Full-season observed covariates; not an advance forecast",
-                        "Source extraction and district naming follow third-party data; independently verify for operational use"],
-    }
-    (ROOT / "data/regional_metrics.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    joblib.dump({"model": pipeline, "features": ["district", *numeric], "report": report},
-                ROOT / "models/regional_research.joblib")
-    print(json.dumps(report, indent=2))
+    report = dict(
+        state="Telangana",
+        records=sum(map(len, d.values())),
+        districts=len(districts),
+        seasons=["Kharif", "Rabi"],
+        years="2013-14 to 2019-20",
+        test_year="2019-20",
+        test_metrics=score(pred),
+        last_year=score(x[:, -2]),
+        **{"validation": m["metrics"]},
+    )
+    print(report, m["low"], m["high"])
+    examples = {}
+    for key, series in sorted(d.items()):
+        if not all(y in series for y in (2017, 2018, 2019)):
+            continue
+        values = [series[y] for y in (2017, 2018, 2019)]
+        if all(lo <= v <= hi for lo, v, hi in zip(m["low"], values, m["high"])):
+            examples["Telangana / " + key] = [2019, *values]
+    print(len(examples), examples.get("Telangana / Karimnagar / Kharif"))
+    (ROOT.parent / "docs/examples.json").write_text(
+        json.dumps(examples, indent=2) + "\n"
+    )
+    for folder in (ROOT / "data", ROOT.parent / "docs"):
+        (folder / "regional_metrics.json").write_text(
+            json.dumps(report, indent=2) + "\n"
+        )
+        path = folder / "harvest.json"
+        out = json.loads(path.read_text())
+        out["district"] = m
+        path.write_text(json.dumps(out, indent=2) + "\n")
+    return m
 
 
 if __name__ == "__main__":
-    run()
+    import sys
+
+    regional("--compare" in sys.argv)

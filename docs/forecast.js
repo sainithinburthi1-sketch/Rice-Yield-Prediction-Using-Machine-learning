@@ -1,6 +1,6 @@
 import { estimate } from "./measured.js";
 const el = (id) => document.getElementById(id);
-const key = "harvest-v1";
+const key = "harvest-telangana-v1";
 const fmt = (v) => Math.round(v).toLocaleString("en-IN");
 let models,
   examples,
@@ -34,8 +34,8 @@ function inputs() {
   const row = district && examples[el("example").value];
   el("guide").textContent = district
     ? (row ? "Historical example for " + (row[0] + 1) + ". " : "") +
-      "Use three consecutive yields for the same district and season in kg/ha. Winter in West Bengal, Kharif elsewhere. District averages cannot predict an individual plot."
-    : "Experimental only. Measure average rice height " +
+      "Use three consecutive yields for the same district and season in kg/ha. Use only Telangana data, all Kharif or all Rabi. Years refer to season starts. District averages cannot predict an individual plot."
+    : "Indian trials, not Telangana-specific. Experimental only. Measure average rice height " +
       mode() +
       " days after sowing or transplanting. Trials mix both methods. Error can be large.";
   el("fields").replaceChildren();
@@ -66,12 +66,12 @@ function inputs() {
     " kg/ha on " +
     v.test +
     " held-out observations (" +
-    (district ? "2017–19" : "2013–20") +
+    (district ? "2019–20" : "2013–20") +
     "). With locations also held out, error was " +
     fmt(v.geoMAE) +
     " kg/ha. " +
     (district
-      ? "Reusing last year’s yield gave " + fmt(v.lastMAE) + " kg/ha error."
+      ? "Reusing last year’s yield gave " + fmt(v.lastMAE) + " kg/ha error. Test R² was −0.444. The model explains district differences poorly."
       : "Trials are small and may not represent your farm.") +
     " The displayed range covered " +
     (v.coverage * 100).toFixed(1) +
@@ -156,11 +156,11 @@ async function load(file) {
 }
 try {
   [models, examples] = await Promise.all(
-    ["harvest.json", "examples.json"].map(load),
+    ["harvest.json?tg=1", "examples.json?tg=1"].map(load),
   );
   for (const name of Object.keys(examples))
     el("example").add(new Option(name, name));
-  el("example").value = "Telangana / Karimnagar";
+  el("example").value = "Telangana / Karimnagar / Kharif";
   el("model").onchange = el("example").onchange = inputs;
   try {
     const rows = JSON.parse(localStorage.getItem(key));
