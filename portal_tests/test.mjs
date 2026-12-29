@@ -7,3 +7,19 @@ const model=JSON.parse(read('model.json')),cases=JSON.parse(read('scenarios.json
 for(const [i,c] of cases.entries())test('Python/JS parity scenario '+i,()=>{assert.ok(Math.abs(infer(model,c.features)-c.expected)<0.001);const r=demoResult(model,c.features,'test');assert.equal(r.mode,'demo');assert.equal(r.data_sources.soil,'simulated');assert.ok(r.confidence_interval.low<=r.yield_quintals_per_acre);assert.ok(r.confidence_interval.high>=r.yield_quintals_per_acre);});
 test('missing feature rejected',()=>assert.throws(()=>infer(model,{})));
 test('regional CSV count',()=>assert.equal(read('punjab_district_yield.csv').trim().split(/\r?\n/).length-1,426));
+
+import {estimate} from '../docs/measured.js';
+const measured=JSON.parse(read('harvest.json'));
+for(const [name,m] of Object.entries(measured)){
+  test('measured '+name,()=>{
+    assert.equal(estimate(m,m.means).yieldKg,m.base);
+    assert.throws(()=>estimate(m,[NaN]));
+    assert.throws(()=>estimate(m,[]));
+    assert.throws(()=>estimate(m,m.high.map(x=>x+1)));
+    assert.equal(m.metrics.fit+m.metrics.cal+m.metrics.test,m.metrics.n);
+  });
+}
+test('all district examples in domain',()=>{
+  for(const row of Object.values(JSON.parse(read('examples.json'))))
+    assert.ok(estimate(measured.district,row.slice(1)).yieldKg>0);
+});

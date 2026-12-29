@@ -8,6 +8,7 @@ import asyncio
 import math
 from typing import Dict, Any, Optional
 import httpx
+from services.provider_http import get_data
 
 logger = logging.getLogger(__name__)
 
@@ -37,11 +38,8 @@ async def fetch_soil_data(lat: float, lon: float) -> Dict[str, Any]:
     }
 
     try:
-        async with httpx.AsyncClient(timeout=20.0) as client:
-            response = await client.get(SOILGRIDS_URL, params=params)
-            response.raise_for_status()
-            data = response.json()
-            return _parse_soilgrids_response(data)
+        data = await get_data(SOILGRIDS_URL, params, 20)
+        return _parse_soilgrids_response(data)
     except Exception as e:
         logger.warning(f"SoilGrids API error: {e}. Using simulated soil data.")
         return _simulate_soil_data(lat, lon)

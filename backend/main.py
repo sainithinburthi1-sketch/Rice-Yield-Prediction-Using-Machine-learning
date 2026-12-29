@@ -22,6 +22,8 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from utils.geometry import validate_field
+from services.harvest import router as harvest_router
+from services.provider_http import stats
 
 # Add project root to path
 sys.path.insert(0, os.path.dirname(__file__))
@@ -67,7 +69,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="Rice Yield Forecasting API",
     description="Retrospective rice yield estimation prototype with explicit data provenance.",
-    version="2.0.1",
+    version="3.0.0",
     lifespan=lifespan,
 )
 
@@ -143,6 +145,9 @@ async def api_index():
             "portal": "https://sainithinburthi1-sketch.github.io/Rice-Yield-Prediction-Using-Machine-learning/"}
 
 
+app.include_router(harvest_router)
+
+
 @app.get("/health", tags=["System"])
 async def health_check():
     from services.prediction_service import model_status
@@ -154,6 +159,8 @@ async def health_check():
     return JSONResponse(status_code=200 if metadata else 503, content={
         "status": "ok" if metadata else "model_unavailable",
         "version": app.version,
+        "measured_models": ["district", "30", "60", "90"],
+        "provider_http": stats,
         "deployment_commit": release,
         "training_source": metadata["training_source"] if metadata else None,
         "earth_engine_authenticated": gee_service.GEE_ACTIVE,
@@ -215,6 +222,9 @@ async def predict_yield(request: PredictionRequest):
     except RuntimeError as exc:
         logger.exception("Prediction failed")
         raise HTTPException(status_code=503, detail="Prediction model unavailable.") from exc
+    if request.mode == "observed":
+        signal = vegetation.get("paddy_signal","insufficient evidence")
+        result["warnings"].append(f"Sentinel-1/2 paddy screen: {signal}. Experimental only. Verify crop on site.")
     result.update(ndvi_time_series=vegetation.get("time_series", []),
                   location={"latitude": lat, "longitude": lon},
                   season={"start": start, "end": end},

@@ -9,6 +9,7 @@ from datetime import datetime
 from typing import Dict, Any
 
 import httpx
+from services.provider_http import get_data
 
 logger = logging.getLogger(__name__)
 
@@ -33,12 +34,9 @@ async def fetch_weather_data(
     }
 
     try:
-        async with httpx.AsyncClient(timeout=30.0) as client:
-            response = await client.get(OPEN_METEO_URL, params=params)
-            response.raise_for_status()
-            data = response.json()
-            data["source"] = "open-meteo"
-            return data
+        data = await get_data(OPEN_METEO_URL, params, 30)
+        data["source"] = "open-meteo"
+        return data
     except Exception as e:
         logger.warning(f"Open-Meteo API error: {e}. Using simulated weather.")
         return _simulate_weather(lat, lon, start_date, end_date)

@@ -252,7 +252,9 @@ def fetch_vegetation_indices_gee(
                 crop_check = dynamic_world.select("crops").mean().reduceRegion(
                     reducer=ee.Reducer.mean(), geometry=region, scale=20, maxPixels=1e6
                 ).get("crops").getInfo()
+        change = radar_change(region,start_date,end_date) if field else None
         return {"source": "GEE", "time_series": time_series,
+                "paddy_signal": paddy_signal(time_series,change),
                 "crop_probability": crop_check, "geometry": "field_polygon" if field else "100m_buffer"}
 
     except Exception as e:
@@ -336,3 +338,34 @@ def fetch_vegetation_indices(
     if GEE_ACTIVE:
         return fetch_vegetation_indices_gee(lat, lon, start_date, end_date, field)
     return _simulate_vegetation_indices(lat, lon, start_date, end_date)
+
+
+def paddy_signal(series, vh_change):
+    """Exploratory flood-to-growth signal. Never a species label."""
+    if vh_change is None or not math.isfinite(vh_change) or len(series)<4:
+        return 'insufficient evidence'
+    first = series[:max(1,len(series)//3)]
+    later = series[len(series)//2:]
+    wet = any(r['lswi'] >= r['evi'] - .05 for r in first)
+    rise = max(r['ndvi'] for r in later)-min(r['ndvi'] for r in first)
+    return 'compatible with flooded paddy' if wet and rise>=.2 and vh_change>=3 else 'inconclusive'
+
+
+def radar_change(region, start, end):
+    """Median ascending VH change from first to middle third, one relative orbit."""
+    try:
+        begin = ee.Date(start)
+        length = ee.Date(end).advance(1,'day').difference(begin,'day').divide(3)
+        middle = begin.advance(length,'day')
+        stop = middle.advance(length,'day')
+        images = (ee.ImageCollection('COPERNICUS/S1_GRD').filterBounds(region)
+                  .filterDate(begin,stop).filter(ee.Filter.eq('instrumentMode','IW'))
+                  .filter(ee.Filter.eq('orbitProperties_pass','ASCENDING'))
+                  .filter(ee.Filter.listContains('transmitterReceiverPolarisation','VH')))
+        orbit = images.sort('system:time_start').first().get('relativeOrbitNumber_start')
+        vh = images.filter(ee.Filter.eq('relativeOrbitNumber_start',orbit)).select('VH')
+        delta = vh.filterDate(middle,stop).median().subtract(vh.filterDate(begin,middle).median())
+        return delta.reduceRegion(reducer=ee.Reducer.mean(),geometry=region,scale=20,maxPixels=1000000).get('VH').getInfo()
+    except Exception as exc:
+        logger.info('Optional radar unavailable (%s)',type(exc).__name__)
+        return None

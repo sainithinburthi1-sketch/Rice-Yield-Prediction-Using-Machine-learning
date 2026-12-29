@@ -1,0 +1,143 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f5f6ef;
+  color: #193c32;
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+}
+main,
+header {
+  width: min(1060px, 92%);
+  margin: auto;
+}
+header,
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+header {
+  padding: 22px 0;
+  border-bottom: 1px solid #ced8cc;
+  margin-bottom: 40px;
+}
+strong {
+  font-size: 23px;
+}
+a {
+  color: #21634e;
+  text-underline-offset: 4px;
+}
+h1 {
+  font: normal clamp(36px, 6vw, 66px)/1.07 Georgia;
+  margin: 8px 0;
+}
+h2 {
+  font-size: 20px;
+  margin: 0;
+}
+p,
+footer {
+  color: #53695f;
+  margin: 10px 0 18px;
+}
+.label,
+small {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+}
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  margin-top: 28px;
+}
+section {
+  background: white;
+  border: 1px solid #dde3da;
+  border-radius: 18px;
+  padding: clamp(18px, 3vw, 32px);
+  margin-bottom: 20px;
+  min-width: 0;
+}
+.layout > div {
+  min-width: 0;
+}
+.result {
+  background: #123d32;
+  color: white;
+  border: 0;
+}
+#amount {
+  font: normal clamp(34px, 5vw, 56px) Georgia;
+  margin: 18px 0;
+  color: #e2f6ac;
+}
+#effects {
+  border-top: 1px solid #547568;
+  margin-top: 20px;
+  padding-top: 16px;
+}
+label,
+summary {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+summary {
+  cursor: pointer;
+  display: list-item;
+}
+input,
+textarea,
+select,
+button {
+  font: inherit;
+  color: inherit;
+  width: 100%;
+  border-radius: 9px;
+  padding: 12px;
+  border: 1px solid #bbc9bd;
+  margin: 6px 0 16px;
+  background: #fafbf8;
+}
+button {
+  background: #21634e;
+  color: white;
+  font-weight: 600;
+  cursor: pointer;
+  margin: 18px 0 0;
+}
+#clear {
+  width: auto;
+  background: white;
+  color: #21634e;
+}
+#error {
+  color: #953c18;
+  margin: 6px 0;
+}
+#list div {
+  border-top: 1px solid #dbe1d8;
+  padding: 12px 0;
+  overflow-wrap: anywhere;
+}
+footer {
+  padding-bottom: 34px;
+}
+@media (max-width: 760px) {
+  .layout {
+    display: block;
+  }
+  header {
+    font-size: 14px;
+    margin-bottom: 24px;
+  }
+}

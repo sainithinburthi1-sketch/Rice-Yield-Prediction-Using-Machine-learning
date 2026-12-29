@@ -1,4 +1,12 @@
-# Rice Yield Estimation — React + FastAPI + Machine Learning
+# RiceSense • Measured harvest forecasts
+
+[Open the live portal](https://sainithinburthi1-sketch.github.io/Rice-Yield-Prediction-Using-Machine-learning/) · [Data, metrics, limitations and retraining](HARVEST.md)
+
+The default portal uses reported district harvests across seven states and separate experimental rice yield measurements at three growth stages. Browser inference and the FastAPI POST /harvest route share the same measured-data coefficients. District test MAE was 322.65 kg/ha versus 371.37 for the previous season. Trial estimates have much larger errors and are experimental.
+
+## Legacy satellite lab and Punjab benchmark
+
+The following documentation applies to [the separate satellite lab](https://sainithinburthi1-sketch.github.io/Rice-Yield-Prediction-Using-Machine-learning/lab.html), the local React client and the original /predict API.
 
 A precision-agriculture research prototype with a map-based interface, crop-field
 polygon drawing, satellite, weather and soil features, and a regression pipeline.
@@ -10,7 +18,7 @@ evaluation does not establish the accuracy of individual-field estimates.
 
 ## RiceSense web portal
 
-**Live project website:** [RiceSense Yield Portal](https://sainithinburthi1-sketch.github.io/Rice-Yield-Prediction-Using-Machine-learning/) — publicly accessible demo and observed-data research portal.
+**Satellite lab:** [RiceSense Lab](https://sainithinburthi1-sketch.github.io/Rice-Yield-Prediction-Using-Machine-learning/lab.html) — publicly accessible demo and observed-data research portal.
 
 The static portal is in `docs/` and is published using the dedicated GitHub Pages workflow in `.github/workflows/pages.yml`. It is deployed from `main`; use Settings → Pages → GitHub Actions as the source. The workflow tests browser inference before publishing.
 
