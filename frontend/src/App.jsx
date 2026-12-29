@@ -158,7 +158,7 @@ export default function App() {
                 <option value="demo">Demo — simulated data</option>
                 <option value="observed">Observed historical inputs</option>
               </select>
-              <p className="predict-hint">{mode === 'demo' ? 'Demonstration only; no live services required.' : 'Requires working data services, completed season, and rice field boundary. Model provenance will be shown with the result.'}</p>
+              <p className="predict-hint">{mode === 'demo' ? 'Demonstration only; no live services required.' : 'Requires working data services, completed season, and rice field boundary. Yield requires a measured field model. Otherwise only field observations are shown.'}</p>
               <div className="season-presets">
                 <button className="preset-btn" disabled={drawing} onClick={() => { invalidate(); setField([]); setRiceConfirmed(false); setDrawing(true); }}>Draw field</button>
                 <button className="preset-btn" disabled={!drawing || field.length < 3} onClick={finishField}>Finish ({field.length} points)</button>
@@ -223,7 +223,7 @@ export default function App() {
               ) : (
                 <>
                   <span>🚀</span>
-                  Predict Rice Yield
+                  {mode === "observed" ? "Load field observations" : "Predict Rice Yield"}
                 </>
               )}
             </button>

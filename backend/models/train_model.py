@@ -19,6 +19,7 @@ from sklearn.preprocessing import StandardScaler
 from threadpoolctl import threadpool_limits
 
 from utils.feature_engineering import ALL_FEATURES
+from utils.field_records import PROVENANCE
 
 logger = logging.getLogger(__name__)
 MODEL_PATH = Path(os.getenv("RICE_MODEL_PATH", Path(__file__).parent / "yield_bundle_v2.joblib"))
@@ -101,11 +102,12 @@ def load_measured_csv(path):
     features, targets, years = [], [], []
     with open(path, newline="", encoding="utf-8-sig") as handle:
         reader = csv.DictReader(handle)
-        required = set(ALL_FEATURES + ["harvest_year", "yield_quintals_per_acre"])
+        required = set(ALL_FEATURES + ["provenance","harvest_year", "yield_quintals_per_acre"])
         missing = required - set(reader.fieldnames or [])
         if missing:
             raise ValueError("Missing CSV columns: " + ", ".join(sorted(missing)))
         for row in reader:
+            if row["provenance"]!=PROVENANCE:raise ValueError("Expected aligned Telangana rice field records")
             features.append([float(row[name]) for name in ALL_FEATURES])
             targets.append(float(row["yield_quintals_per_acre"]))
             years.append(int(row["harvest_year"]))
@@ -130,10 +132,12 @@ def _metrics(actual, predicted):
 
 
 def train_and_save_model(csv_path=None, output_path=None):
+    if not csv_path and not output_path and os.getenv("RICE_MODEL_PATH"):
+        raise ValueError("Refusing to overwrite a configured field model with a synthetic demo")
     output_path = Path(output_path or MODEL_PATH)
     if csv_path:
         X_train, X_cal, X_test, y_train, y_cal, y_test, split = load_measured_csv(csv_path)
-        training_source = "user_supplied_harvest_csv"
+        training_source = PROVENANCE
     else:
         X, y = _generate_training_data(4000)
         X_train, X_hold, y_train, y_hold = train_test_split(X, y, test_size=0.30, random_state=42)

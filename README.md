@@ -9,7 +9,7 @@ The default district model uses only Telangana Kharif and Rabi harvests. [Downlo
 A precision-agriculture research prototype with a map-based interface, crop-field
 polygon drawing, satellite, weather and soil features, and a regression pipeline.
 
-The synthetic field model is separate from the measured Telangana district model.
+The measured district model and synthetic demo are separate. [Observed mode](FIELD_DATA.md) reports field conditions without predicting yield until a measured field model is available.
 
 ## RiceSense web portal
 
@@ -17,7 +17,7 @@ The synthetic field model is separate from the measured Telangana district model
 
 The static portal is in `docs/` and is published using the dedicated GitHub Pages workflow in `.github/workflows/pages.yml`. It is deployed from `main`; use Settings → Pages → GitHub Actions as the source. The workflow tests browser inference before publishing.
 
-Demo mode runs the exported StandardScaler and MLP model in the browser (18 editable simulated features). The public district research chart and CSV use reported harvest data; the field model remains synthetic-trained and unvalidated. Prediction history stays in your browser. Observed mode uses the deployed HTTPS FastAPI backend by default; check its connection in Backend settings. No simulated fallback is accepted as observed data.
+Demo mode runs the exported StandardScaler and MLP model in the browser (18 editable simulated features). The public district research chart and CSV use reported harvest data; the field lab currently returns observations only. Prediction history stays in your browser. Observed mode uses the deployed HTTPS FastAPI backend by default; check its connection in Backend settings. No simulated fallback is accepted as observed data.
 
 Regenerate the demo model after training with `cd backend && python -m models.export_portal_model`. Test browser inference parity with `node --test portal_tests/test.mjs` from the repository root.
 
@@ -62,7 +62,7 @@ authenticated live-service access require network and provider configuration.
 
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/sainithinburthi1-sketch/Rice-Yield-Prediction-Using-Machine-learning)
 
-Use the checked-in [Render blueprint](render.yaml) and [backend deployment guide](BACKEND_DEPLOYMENT.md). The service requires an approved Earth Engine project and private service account credentials in the hosting environment. SoilGrids uses the official Earth Engine assets first, with REST as a fallback. Public observed requests are limited per worker. The portal is still a synthetic-trained field-model prototype; real covariates do not validate field yield accuracy.
+Use the checked-in [Render blueprint](render.yaml) and [backend deployment guide](BACKEND_DEPLOYMENT.md). The service requires an approved Earth Engine project and private service account credentials in the hosting environment. SoilGrids uses the official Earth Engine assets first, with REST as a fallback. Public observed requests are limited per worker. The observed route suppresses synthetic yield estimates.
 
 #### Live observed-data smoke test (22 December 2026)
 
@@ -76,7 +76,7 @@ The deployed backend release 2.0.1 (commit `4390287b733e`) reported successful E
 | Mean NDVI / seasonal rainfall / soil pH | 0.48 / 582 mm / 7.8 |
 | Prediction interval | Not available (no field-calibrated interval) |
 
-The sample center was latitude 28.360672, longitude 78.133324. The test used an approximate rectangular area around the documented GPS point (not a surveyed field boundary). This verifies successful retrieval of observed inputs and end-to-end inference, not the correctness of the estimated yield. The actual harvested yield was not available, and the deployed model remains trained on synthetic targets. Provider availability and data revisions can change future results.
+This historical test predates the observations-only change in 3.3.0. The sample center was latitude 28.360672, longitude 78.133324. The test used an approximate rectangular area around the documented GPS point (not a surveyed field boundary). This verifies successful retrieval of observed inputs and end-to-end inference, not the correctness of the estimated yield. The actual harvested yield was not available, and this former estimate relied on synthetic training. Provider availability and data revisions can change future results.
 
 ## Data modes
 
@@ -113,29 +113,11 @@ The district model covers 32 Telangana districts for both Kharif and Rabi. Obser
 
 Run `python -m models.train_regional_model` from backend. On 128 rolling comparisons for 2023–24 and 2024–25, mean absolute error fell from 274.85 to 220.76 kg/ha. The improvement was concentrated in 2023–24. R² across both years was 0.5059. Use only for research.
 
-## Field model: real-data training workflow
+## Satellite field training
 
-The default 18-feature model learns from generated targets. Its preprocessing
-pipeline fits only the training split; separate calibration and test partitions
-report MAE, RMSE, R² and residual interval coverage. No interval is shown for
-observed inputs if the model was calibrated only on synthetic data.
+[Public data review and training workflow](FIELD_DATA.md) · [Observed field lab](https://sainithinburthi1-sketch.github.io/Rice-Yield-Prediction-Using-Machine-learning/lab.html#observed)
 
-To train using actual field harvests, prepare a CSV with:
-`latitude,longitude,start_date,end_date,harvest_year,yield_kg_ha,field_geojson`.
-The last column is a CSV-quoted JSON array of [longitude, latitude] vertices.
-
-```bash
-cd backend
-python -m models.build_measured_dataset data/private/harvests.csv data/private/aligned.csv
-python -m models.train_model --csv data/private/aligned.csv --output models/measured.joblib
-# Set RICE_MODEL_PATH to the absolute path of the measured.joblib artifact, then restart API.
-```
-
-The ingester excludes failures and records rejected rows. At least three harvest
-years and 30 records per chronological training, calibration and test partition
-are required. Keep private field data outside git. Use only trusted local joblib
-artifacts; never deserialize an untrusted model. The legacy .pkl files are not used
-by this version.
+Observed mode does not run synthetic yield inference. With no eligible measured model, the API reports environmental observations and leaves both yield fields null. Check `satellite_field_ready` in /health and `field_yield_available` in each /predict response. The demo retains its synthetic model.
 
 ## Features, units, and quality checks
 

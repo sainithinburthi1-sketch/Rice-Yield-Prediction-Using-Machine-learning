@@ -93,7 +93,9 @@ class ApiTests(unittest.TestCase):
             result = self.client.post("/predict",json=req)
         self.assertEqual(result.status_code,503)
 
-    def test_observed_synthetic_model_has_no_interval(self):
+    def test_observed_skips_synthetic_model(self):
+        self.bundle["pipeline"]=None
+        self.assertFalse(self.client.get("/health").json()["satellite_field_ready"])
         req = {**self.request,"mode":"observed","rice_confirmed":True,
                "field":[[80,17],[80.001,17],[80.001,17.001]]}
         veg = _simulate_vegetation_indices(17,80,"2024-06-01","2024-10-31")
@@ -108,6 +110,9 @@ class ApiTests(unittest.TestCase):
             result = self.client.post("/predict",json=req)
         self.assertEqual(result.status_code,200,result.text)
         self.assertIsNone(result.json()["confidence_interval"])
+        self.assertFalse(result.json()["field_yield_available"])
+        self.assertIsNone(result.json()["yield_quintals_per_acre"])
+        self.assertIn("ndvi_mean",result.json()["vegetation_stats"])
 
     def test_health_unavailable(self):
         with patch.object(prediction,"_bundle",None):

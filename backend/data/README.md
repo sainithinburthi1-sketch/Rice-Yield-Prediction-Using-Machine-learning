@@ -8,6 +8,8 @@ See [source, limitations and splits](../../HARVEST.md). Use `python -m models.pr
 
 ## Real field harvest training
 
+Follow the current [field record contract](../../FIELD_DATA.md) before ingestion.
+
 Actual field observations must be collected from consented farmer records, trials or
 documented field surveys: coordinates, a verified field polygon, planting/harvest dates,
 harvest year, and cleaned grain yield in kg/ha. Avoid committing private coordinates or identifiers.

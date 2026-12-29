@@ -22,6 +22,7 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from utils.geometry import validate_field
+from utils.field_records import in_state
 from services.harvest import router as harvest_router
 from services.provider_http import stats
 
@@ -69,7 +70,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="Rice Yield Forecasting API",
     description="Retrospective rice yield estimation prototype with explicit data provenance.",
-    version="3.2.0",
+    version="3.3.0",
     lifespan=lifespan,
 )
 
@@ -150,7 +151,7 @@ app.include_router(harvest_router)
 
 @app.get("/health", tags=["System"])
 async def health_check():
-    from services.prediction_service import model_status
+    from services.prediction_service import model_status, field_ready
     from fastapi.responses import JSONResponse
     metadata = model_status()
     from services import gee_service
@@ -159,7 +160,8 @@ async def health_check():
     return JSONResponse(status_code=200 if metadata else 503, content={
         "status": "ok" if metadata else "model_unavailable",
         "version": app.version,
-        "measured_models": ["district", "30", "60", "90"],
+        "measured_models": ["district", "30", "60", "90"] + (["satellite_field"] if field_ready(metadata) else []),
+        "satellite_field_ready":field_ready(metadata),
         "provider_http": stats,
         "deployment_commit": release,
         "training_source": metadata["training_source"] if metadata else None,
@@ -216,7 +218,7 @@ async def predict_yield(request: PredictionRequest):
         weather = _simulate_weather(lat, lon, start, end)
         soil = _simulate_soil_data(lat, lon)
     try:
-        result = await asyncio.to_thread(run_prediction, vegetation, weather, soil, lat, lon, request.mode)
+        result = await asyncio.to_thread(run_prediction, vegetation, weather, soil, lat, lon, request.mode, request.mode=="observed" and in_state(field))
     except (ValueError, KeyError, TypeError) as exc:
         raise HTTPException(status_code=422, detail="Invalid or incomplete input data: " + str(exc)) from exc
     except RuntimeError as exc:

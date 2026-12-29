@@ -7,6 +7,7 @@ import os
 import logging
 import numpy as np
 from typing import Dict, Any, List
+from utils.field_records import PROVENANCE
 
 logger = logging.getLogger(__name__)
 
@@ -24,7 +25,11 @@ def model_status():
     return _bundle["metadata"] if _bundle is not None else None
 
 
-def predict_yield(vegetation_data, weather_data, soil_data, lat, lon, mode="demo"):
+def field_ready(metadata):
+    return bool(metadata and metadata.get("training_source")==PROVENANCE)
+
+
+def predict_yield(vegetation_data, weather_data, soil_data, lat, lon, mode="demo",eligible=False):
     from services.soil_service import get_soil_description
     from utils.feature_engineering import (
         compute_vegetation_stats, aggregate_weather, normalize_soil, assemble_feature_vector
@@ -46,6 +51,14 @@ def predict_yield(vegetation_data, weather_data, soil_data, lat, lon, mode="demo
     soil = normalize_soil(soil_data)
     features = assemble_feature_vector(veg, weather, soil)
     metadata = _bundle["metadata"]
+    if mode=="observed" and (not eligible or not field_ready(metadata)):
+        reason="No measured Telangana field model is deployed." if not field_ready(metadata) else "Field outside the Telangana reference boundary."
+        return dict(mode=mode,field_yield_available=False,yield_quintals_per_acre=None,
+            yield_kg_per_hectare=None,confidence_interval=None,yield_category=None,recommendations=[],
+            interval_label="Unavailable",warnings=[reason+" Only environmental observations are shown."],
+            model_metadata={"training_source":"none","model_applied":False},
+            data_sources=sources,vegetation_stats=veg,weather_summary={**_format_weather_summary(weather),"source":sources["weather"]},
+            soil_summary={**soil,"source":sources["soil"],"texture_class":get_soil_description(soil)})
     raw = float(_bundle["pipeline"].predict(features.reshape(1, -1))[0])
     if not np.isfinite(raw):
         raise RuntimeError("Model returned an invalid value")
@@ -53,7 +66,7 @@ def predict_yield(vegetation_data, weather_data, soil_data, lat, lon, mode="demo
     # A synthetic calibration set is not evidence of real-world interval coverage.
     # Show interval only for estimates matching the calibration data type.
     same_domain = (mode == "demo" and metadata["training_source"] == "synthetic") or (
-        mode == "observed" and metadata["training_source"] == "user_supplied_harvest_csv")
+        mode == "observed" and field_ready(metadata))
     radius = metadata["interval"]["radius_q_acre"]
     interval = {"low": round(max(0, prediction - radius), 1),
                 "high": round(prediction + radius, 1)} if same_domain else None
@@ -67,6 +80,7 @@ def predict_yield(vegetation_data, weather_data, soil_data, lat, lon, mode="demo
     if interval is None:
         warnings.append("No calibrated interval for this combination of model and input data.")
     return {
+        "field_yield_available": mode=="observed",
         "yield_quintals_per_acre": prediction,
         "confidence_interval": interval,
         "interval_label": ("90% nominal synthetic residual range" if metadata["training_source"] == "synthetic" else "90% nominal calibrated prediction range") if interval else "Not available",

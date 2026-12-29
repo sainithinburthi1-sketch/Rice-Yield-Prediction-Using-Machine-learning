@@ -1,6 +1,6 @@
 # Deploy observed-data API
 
-The portal at https://sainithinburthi1-sketch.github.io/Rice-Yield-Prediction-Using-Machine-learning/ is already hosted. Render hosts the separate Python FastAPI backend. The free plan can sleep, and the first request may be slow. The field model is still trained on synthetic targets; observed satellite/weather/soil inputs are not proof of field-level yield accuracy.
+The portal at https://sainithinburthi1-sketch.github.io/Rice-Yield-Prediction-Using-Machine-learning/ is already hosted. Render hosts the separate Python FastAPI backend. The free plan can sleep, and the first request may be slow. Observed mode returns environmental data and null yield until a measured field model is deployed. See [field training](FIELD_DATA.md).
 
 ## 1. Earth Engine access
 

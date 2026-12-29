@@ -173,7 +173,7 @@ export default function ResultPanel({ result, loading, error }) {
       {result.warnings?.map((warning, i) => <p key={i} className="predict-hint">{warning}</p>)}
       {Number.isFinite(result.cropland_probability) && <p className="predict-hint">General cropland probability: {(result.cropland_probability * 100).toFixed(0)}% (not rice-specific verification).</p>}
       {result.model_metadata?.test_metrics && <p className="predict-hint">Held-out MAE: {result.model_metadata.test_metrics.mae_q_acre.toFixed(2)} q/acre · R²: {result.model_metadata.test_metrics.r2.toFixed(2)} ({result.model_metadata.training_source})</p>}
-      {/* Main Gauge */}
+      {Number.isFinite(yield_quintals_per_acre) && <>
       <YieldGauge value={yield_quintals_per_acre} />
 
       {/* Key Metrics */}
@@ -193,6 +193,7 @@ export default function ResultPanel({ result, loading, error }) {
         </div>
       </div>
 
+      </>}
       {/* Vegetation Stats */}
       {result.vegetation_stats && (
         <div className="veg-stats-row">
