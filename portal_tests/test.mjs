@@ -47,3 +47,13 @@ test('all 32 districts have both seasons with matching reference predictions',()
  }
  assert.throws(()=>estimate(m,m.means,'Summer'));
 });
+
+import {inferSatellite} from '../docs/satellite.js';
+test('Roorkee satellite model rejects missing and out-of-domain series',()=>{
+ const m=JSON.parse(read('roorkee.json')),examples=JSON.parse(read('roorkee-examples.json'));
+ assert.equal(examples.length,15);
+ for(const e of examples)assert.ok(Number.isFinite(inferSatellite(m,e.ndvi)));
+ assert.throws(()=>inferSatellite(m,[]));
+ assert.throws(()=>inferSatellite(m,Array(9).fill(0)));
+ assert.throws(()=>inferSatellite(m,Array(9).fill(NaN)));
+});

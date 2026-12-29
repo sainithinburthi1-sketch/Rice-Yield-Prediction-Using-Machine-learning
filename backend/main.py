@@ -23,6 +23,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from utils.geometry import validate_field
 from utils.field_records import in_state
+from services import roorkee
 from services.harvest import router as harvest_router
 from services.provider_http import stats
 
@@ -70,7 +71,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="Rice Yield Forecasting API",
     description="Retrospective rice yield estimation prototype with explicit data provenance.",
-    version="3.3.0",
+    version="3.4.0",
     lifespan=lifespan,
 )
 
@@ -160,7 +161,8 @@ async def health_check():
     return JSONResponse(status_code=200 if metadata else 503, content={
         "status": "ok" if metadata else "model_unavailable",
         "version": app.version,
-        "measured_models": ["district", "30", "60", "90"] + (["satellite_field"] if field_ready(metadata) else []),
+        "roorkee_satellite": {"endpoint":"/satellite/roorkee","scope":roorkee.MODEL["scope"],"fields":15,"research_only":True},
+        "measured_models": ["district", "30", "60", "90","roorkee_satellite"] + (["satellite_field"] if field_ready(metadata) else []),
         "satellite_field_ready":field_ready(metadata),
         "provider_http": stats,
         "deployment_commit": release,
@@ -315,3 +317,28 @@ async def get_example_locations():
             {"name": "Uttar Pradesh (Varanasi)", "lat": 25.32, "lon": 82.97, "avg_yield_q_acre": 24.0},
         ]
     }
+
+
+@app.post("/satellite/roorkee",tags=["Measured yield"])
+async def roorkee_yield(request: roorkee.SatelliteInput):
+    """Kharif 2024 only. Supply nine dated field NDVIs or one confirmed rice polygon."""
+    if (request.observations is None)==(request.field is None):
+        raise HTTPException(422,"Supply either a field polygon or dated observations.")
+    data=request.observations
+    if request.field is not None:
+        if not request.rice_confirmed:
+            raise HTTPException(422,"Confirm that this polygon grew rice in Kharif 2024.")
+        try:
+            field=roorkee.check_polygon(request.field)
+        except ValueError as exc:
+            raise HTTPException(422,str(exc)) from exc
+        if not allow_observed_request():
+            raise HTTPException(429,"Observation quota reached. Retry in one minute.")
+        try:
+            data=await asyncio.wait_for(asyncio.to_thread(roorkee.satellite_series,field),timeout=70)
+        except Exception as exc:
+            raise HTTPException(503,"Satellite imagery unavailable. No substitute data used.") from exc
+    try:
+        return {**roorkee.predict(data),"input_source":"Earth Engine" if request.field else "supplied NDVI"}
+    except ValueError as exc:
+        raise HTTPException(422,str(exc)) from exc

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>RiceSense · Uttarakhand satellite study</title>
+    <link rel="stylesheet" href="harvest.css" />
+    <style>
+      [hidden] {
+        display: none !important;
+      }
+      #chart {
+        width: 100%;
+        display: block;
+        margin-top: 20px;
+      }
+      #inputs {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+      }
+      #inputs input {
+        padding: 9px;
+      }
+      input[type="checkbox"] {
+        width: auto;
+      }
+      #amount {
+        font-size: clamp(30px, 4vw, 46px);
+      }
+      #compare {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        border-top: 1px solid #668677;
+        margin-top: 22px;
+        padding-top: 15px;
+      }
+      #compare b {
+        display: block;
+        font-size: 21px;
+      }
+      #method {
+        font-size: 14px;
+        color: #d1ebd9;
+      }
+      #panel {
+        align-self: start;
+      }
+      .notice {
+        padding: 16px;
+        background: #e7eddd;
+        border-radius: 10px;
+        color: #304a37;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>✳ RiceSense</strong>
+      <nav>
+        <a href="./">Telangana forecasts</a
+        ><a href="lab.html#observed">Field observations</a>
+      </nav>
+    </header>
+    <main>
+      <p class="label">UTTARAKHAND &nbsp; / &nbsp; KHARIF 2024</p>
+      <h1>Rice harvests near Roorkee</h1>
+      <p>
+        Compare Sentinel-2 vegetation readings with surveyed harvests from 15
+        fields in three villages.
+      </p>
+      <p class="notice">
+        <b>Research only.</b> Predictions missed by about 1,206 kg/ha on
+        average. This small study covers one season. Do not use it to make
+        farming decisions or estimate Telangana yields.
+      </p>
+      <div class="layout">
+        <section id="panel">
+          <label for="source">Choose field data</label>
+          <select id="source" disabled>
+            <option value="survey">Explore surveyed fields</option>
+            <option value="manual">Enter nine NDVI readings</option>
+            <option value="polygon">
+              Retrieve Sentinel-2 data for a polygon
+            </option>
+          </select>
+          <div id="survey">
+            <label for="sample">Anonymized survey record</label
+            ><select id="sample"></select>
+            <label for="validation">How should we test the model?</label>
+            <select id="validation">
+              <option value="field">Leave out this field</option>
+              <option value="village">Leave out its whole village</option>
+            </select>
+            <p>
+              The model never sees the selected harvest during this test. Field
+              numbers are display labels only.
+            </p>
+          </div>
+          <form id="entry" hidden>
+            <div id="manual">
+              <p>
+                Enter field-average Sentinel-2 NDVI for each date in 2024. Use
+                only rice fields in the study area.
+              </p>
+              <div id="inputs"></div>
+            </div>
+            <div id="polygon" hidden>
+              <label for="ring"
+                >Field boundary · [longitude, latitude] pairs</label
+              ><textarea
+                id="ring"
+                rows="5"
+                placeholder="[[lon,lat],[lon,lat],[lon,lat],…]"
+              ></textarea>
+              <p>
+                Only fields near Roorkee within 29.94–30.00° N and 77.90–77.94°
+                E. Submitting sends this boundary to RiceSense and Earth Engine.
+                Use a boundary you have permission to share. Clouds or missing
+                dates may prevent a result.
+              </p>
+            </div>
+            <label
+              ><input id="confirm" type="checkbox" required /> This is a
+              Roorkee-area rice field from Kharif 2024.</label
+            >
+            <button id="run">Estimate research yield</button>
+          </form>
+          <p id="error" role="alert"></p>
+        </section>
+        <div>
+          <section class="result" aria-live="polite">
+            <small id="scope">SATELLITE ESTIMATE</small>
+            <div id="amount">Loading…</div>
+            <div id="method"></div>
+            <div id="compare">
+              <div>Survey yield<b id="actual"></b></div>
+              <div>Absolute error<b id="difference"></b></div>
+            </div>
+            <svg
+              id="chart"
+              viewBox="0 0 360 151"
+              role="img"
+              aria-label="Sentinel-2 NDVI readings from June to October 2024"
+            ></svg>
+            <div id="chartlabel">Field NDVI · nine dates, June to October</div>
+          </section>
+          <section>
+            <h2>How well did it work?</h2>
+            <p id="scores"></p>
+            <details>
+              <summary>Where the numbers come from</summary>
+              <p>
+                The model uses the mean, peak and variability of smoothed NDVI,
+                a measure of vegetation greenness. Survey yield is harvest mass
+                divided by farmer-declared area. Area uncertainty affects that
+                number.
+              </p>
+              <p>
+                Source: Akash Kumar, 2026.
+                <a href="https://doi.org/10.6084/m9.figshare.33158120.v1"
+                  >Roorkee field dataset</a
+                >,
+                <a href="https://creativecommons.org/licenses/by/4.0/"
+                  >CC BY 4.0</a
+                >. Records were matched, de-identified and used for validation.
+              </p>
+            </details>
+            <a
+              href="https://github.com/sainithinburthi1-sketch/Rice-Yield-Prediction-Using-Machine-learning/blob/main/ROORKEE.md"
+              >Training and limitations ↗</a
+            >
+          </section>
+        </div>
+      </div>
+    </main>
+    <script type="module" src="roorkee.js"></script>
+  </body>
+</html>

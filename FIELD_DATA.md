@@ -1,6 +1,6 @@
 # Telangana satellite field training
 
-**Status, 29 December 2026** — No matched Telangana field harvests were verified for this release. No measured satellite model or field accuracy score is claimed. The [field lab](https://sainithinburthi1-sketch.github.io/Rice-Yield-Prediction-Using-Machine-learning/lab.html#observed) returns observed vegetation, rainfall and soil summaries when providers succeed. The API returns null yields, null interval and `field_yield_available=false` when no eligible field model can be applied. Demo mode remains available separately.
+**Status, 29 December 2026** — No matched Telangana field harvests were verified for this release. No Telangana field accuracy score is claimed. See the separate [Uttarakhand satellite study](ROORKEE.md). The [field lab](https://sainithinburthi1-sketch.github.io/Rice-Yield-Prediction-Using-Machine-learning/lab.html#observed) returns observed vegetation, rainfall and soil summaries when providers succeed. The API returns null yields, null interval and `field_yield_available=false` when no eligible field model can be applied. Demo mode remains available separately.
 
 ## Public sources reviewed
 

@@ -2,6 +2,8 @@
 
 [Open the live portal](https://sainithinburthi1-sketch.github.io/Rice-Yield-Prediction-Using-Machine-learning/) · [Data, metrics, limitations and retraining](HARVEST.md)
 
+[Try the Uttarakhand satellite study](https://sainithinburthi1-sketch.github.io/Rice-Yield-Prediction-Using-Machine-learning/roorkee.html) · [Data and validation](ROORKEE.md) — 15 rice fields, Kharif 2024. High error limits this model to research.
+
 The default district model uses only Telangana Kharif and Rabi harvests. [Download the 622 records](backend/data/telangana_district_yield.csv). The plant-height models use separate Indian trials. The satellite lab remains experimental.
 
 ## Satellite lab and Telangana research
